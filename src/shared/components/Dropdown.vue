@@ -1,5 +1,5 @@
 <template>
-  <div ref="el" class="dropdown" :class="{ 'dropup': direction === 'up' }">
+  <div ref="el" class="dropdown" :class="{ 'dropup': direction === 'up', 'is-open': visible }">
     <button
       type="button"
       :class="`btn btn-${variant} dropdown-toggle ${toggleClass}`"
@@ -67,6 +67,8 @@
   .dropdown {
     display: inline-block;
   }
+  .dropdown.is-open { position: relative; z-index: 1200; }
+  .dropdown.is-open .dropdown-menu { z-index: 1201; }
   .dropdown-menu-end {
     right: 0;
   }

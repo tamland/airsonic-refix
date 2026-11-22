@@ -15,6 +15,7 @@ export interface Track {
   duration: number
   favourite: boolean
   image?: string
+  coverArtId?: string
   url?: string
   track?: number
   album?: string
@@ -338,6 +339,10 @@ export class API {
     }
   }
 
+  getCoverArtUrlForId(id: string) {
+    return this.getCoverArtUrl({ coverArt: id })
+  }
+
   async savePlayQueue(tracks: Track[], currentTrack: Track | null, currentTime: number | null) {
     const tracksIds = tracks.filter(track => !track.isStream).map(track => track.id)
     const params = {
@@ -562,6 +567,7 @@ export class API {
       track: item.track,
       album: item.album,
       albumId: item.albumId,
+      coverArtId: item.coverArt,
       artists: item.artists?.length
         ? item.artists
         : [{ id: item.artistId, name: item.artist }],

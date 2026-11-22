@@ -1,9 +1,7 @@
 <template>
   <ContentLoader v-slot :loading="items === null">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h1 class="mb-0 me-2 text-truncate">
-        Radio
-      </h1>
+    <PageBanner title="Radio" />
+    <div class="d-flex justify-content-end align-items-start mb-2">
       <b-button variant="transparent" :disabled="unsupported" @click="openAddModal">
         <Icon icon="plus" />
       </b-button>
@@ -23,7 +21,7 @@
     <EmptyIndicator v-else-if="unsupported" label="Not supported" />
     <EmptyIndicator v-else />
 
-    <EditModal :visible.sync="modalVisible" :item="editItem" @confirm="saveRadioStation">
+    <EditModal v-model:visible="modalVisible" :item="editItem" @confirm="saveRadioStation">
       <template #title="{ item }">
         {{ item?.id ? "Edit" : "Add" }} Radio Station
       </template>
@@ -47,12 +45,14 @@
 <script lang="ts">
   import { defineComponent } from 'vue'
   import { RadioStation, UnsupportedOperationError } from '@/shared/api'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import ContentLoader from '@/shared/components/ContentLoader.vue'
   import EditModal from '@/shared/components/EditModal.vue'
   import TrackList from '@/library/track/TrackList.vue'
 
   export default defineComponent({
     components: {
+      PageBanner,
       TrackList,
       ContentLoader,
       EditModal,

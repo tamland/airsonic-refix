@@ -1,11 +1,23 @@
-$theme-elevation-0: hsl(0, 0%, 0%);
-$theme-elevation-1: hsl(0, 0%, 8%);
-$theme-elevation-2: hsl(0, 0%, 18%);
-$theme-text: #ccc;
-$theme-text-muted: #999;
+$theme-elevation-0: #10182b;
+$theme-elevation-1: #18233d;
+$theme-elevation-2: #2a3552;
+$theme-text: #e4e8f8;
+$theme-text-muted: #a5afce;
+
+// Prefer the operating system's modern UI face, with Inter when installed.
+$font-family-sans-serif: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$font-size-base: .9375rem;
+$line-height-base: 1.5;
+$font-weight-normal: 400;
+$h1-font-size: 3rem;
+$h2-font-size: 2.25rem;
+$h3-font-size: 1.8rem;
+$h4-font-size: 1.5rem;
+$headings-font-weight: 600;
+$btn-font-weight: 500;
 
 // Bootstrap overrides
-$primary: #09f;
+$primary: #6265f5;
 $danger: #ff4141;
 $secondary: $theme-elevation-2;
 
@@ -142,3 +154,153 @@ a.active {
 @import './nav-underlined';
 @import 'bootstrap/scss/bootstrap';
 @import 'vue-slider-component/lib/theme/material';
+
+:root {
+  --app-accent: #6265f5;
+  --app-accent-dark: #4e57e8;
+  --app-accent-soft: #a998ff;
+  --app-accent-rgb: 98, 101, 245;
+  --app-background: #10182b;
+  --app-background-surface: #18233d;
+  --app-background-raised: #222f4a;
+  --app-background-rgb: 16, 24, 43;
+  --app-artwork-tint-opacity: 0;
+}
+
+body { background-color: var(--app-background); }
+.elevated { background-color: var(--app-background-surface); }
+.dropdown-menu { --bs-dropdown-bg: var(--app-background-surface); }
+.modal-content { --bs-modal-bg: var(--app-background-surface); }
+
+.btn-primary {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent-dark);
+  --bs-btn-hover-border-color: var(--app-accent-dark);
+  --bs-btn-active-bg: var(--app-accent-dark);
+  --bs-btn-active-border-color: var(--app-accent-dark);
+}
+
+.page-content .btn:not(.btn-play) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: 999px;
+}
+
+.page-content .btn > .icon { flex: 0 0 auto; margin: 0; }
+
+.page-content .btn-transparent,
+.page-content .btn-link {
+  border: 1px solid rgba(218, 227, 255, .13) !important;
+  border-radius: 999px !important;
+  color: #e4e9fb !important;
+  background: linear-gradient(145deg, rgba(224, 232, 255, .13), rgba(184, 199, 238, .055)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 4px 12px rgba(4, 9, 24, .12);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  text-decoration: none;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.page-content .btn-transparent:hover,
+.page-content .btn-transparent:focus-visible,
+.page-content .btn-link:hover,
+.page-content .btn-link:focus-visible {
+  border-color: rgba(224, 232, 255, .25) !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, rgba(224, 232, 255, .2), rgba(184, 199, 238, .11)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 6px 16px rgba(4, 9, 24, .2);
+}
+
+.modal .modal-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: 999px !important;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger) {
+  border: 1px solid rgba(218, 227, 255, .13) !important;
+  color: #e4e9fb !important;
+  background: linear-gradient(145deg, rgba(224, 232, 255, .13), rgba(184, 199, 238, .055)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 4px 12px rgba(4,9,24,.12);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger):hover,
+.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger):focus-visible {
+  border-color: rgba(224, 232, 255, .25) !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, rgba(224, 232, 255, .2), rgba(184, 199, 238, .11)) !important;
+}
+
+.modal .modal-footer .btn-primary {
+  border: 1px solid color-mix(in srgb, var(--app-accent) 72%, white) !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--app-accent) 82%, white), var(--app-accent-dark)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 5px 14px rgba(4,9,24,.2);
+  backdrop-filter: blur(12px) saturate(135%);
+}
+
+.page-content .btn.overflow-menu-toggle {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.page-content .btn.overflow-menu-toggle:hover,
+.page-content .btn.overflow-menu-toggle:focus-visible,
+.page-content .btn.overflow-menu-toggle:active,
+.page-content .dropdown.is-open > .btn.overflow-menu-toggle {
+  border-color: transparent !important;
+  color: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+// Shared type rhythm for the music library and its controls.
+html {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: $font-family-sans-serif;
+}
+
+body {
+  letter-spacing: -.01em;
+  text-shadow: 0 0 9px rgba(181, 198, 255, .13);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-shadow: 0 0 14px rgba(190, 204, 255, .2);
+}
+
+h1, h2 { letter-spacing: -.03em; }
+
+small, .small { letter-spacing: 0; }
+
+.form-control,
+.form-select,
+.btn { font-size: .925rem; }
+
+.table { font-size: .9rem; }

@@ -1,10 +1,8 @@
 <template>
   <ContentLoader v-slot :loading="item == null">
+    <PageBanner :title="item.name" eyebrow="ARTIST" />
     <Hero :image="item.image">
       <small>Artist</small>
-      <h1 class="display-5 fw-bold">
-        {{ item.name }}
-      </h1>
       <div class="d-flex flex-wrap align-items-center">
         <span class="text-nowrap">
           <strong>{{ item.albumCount }}</strong> albums
@@ -66,8 +64,8 @@
       <TrackList :tracks="item.topTracks" no-artist />
     </template>
 
-    <template v-for="({ releaseType, albums: releaseTypeAlbums }) in albums">
-      <div :key="`${releaseType}-h`" class="d-flex justify-content-between mt-5 mb-2">
+    <template v-for="({ releaseType, albums: releaseTypeAlbums }) in albums" :key="releaseType">
+      <div class="d-flex justify-content-between mt-5 mb-2">
         <h3 class="my-0">
           {{ formatReleaseType(releaseType) }}
         </h3>
@@ -75,7 +73,7 @@
           <Icon icon="arrow-up-down" />
         </b-button>
       </div>
-      <AlbumList :key="`${releaseType}-body`" :items="releaseTypeAlbums">
+      <AlbumList :items="releaseTypeAlbums">
         <template #text="{ year }">
           {{ year || 'Unknown' }}
         </template>
@@ -92,6 +90,7 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import AlbumList from '@/library/album/AlbumList.vue'
   import ArtistList from '@/library/artist/ArtistList.vue'
   import TrackList from '@/library/track/TrackList.vue'
@@ -106,6 +105,7 @@
 
   export default defineComponent({
     components: {
+      PageBanner,
       IconMusicBrainz,
       IconLastFm,
       AlbumList,

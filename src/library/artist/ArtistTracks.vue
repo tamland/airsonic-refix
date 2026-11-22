@@ -1,5 +1,6 @@
 <template>
   <div>
+    <PageBanner title="Artist Tracks" eyebrow="ARTIST" />
     <TrackList v-if="items.length > 0" :tracks="items" />
     <InfiniteLoader :loading="loading" :has-more="hasMore" @load-more="loadMore" />
   </div>
@@ -7,10 +8,12 @@
 <script lang="ts">
   import { defineComponent } from 'vue'
   import TrackList from '@/library/track/TrackList.vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
 
   export default defineComponent({
     components: {
       TrackList,
+      PageBanner,
     },
     props: {
       id: { type: String, required: true },

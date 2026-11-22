@@ -1,17 +1,19 @@
 <template>
   <div>
-    <ul class="nav-underlined mb-3">
-      <li>
-        <router-link :to="{... $route, params: {... $route.params, sort: null }}">
-          Most albums
-        </router-link>
-      </li>
-      <li>
-        <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
-          A-Z
-        </router-link>
-      </li>
-    </ul>
+    <PageBanner class="sort-banner" title="Genres">
+      <ul class="nav-underlined sort-banner-tabs mb-0">
+        <li>
+          <router-link :to="{... $route, params: {... $route.params, sort: null }}">
+            Most albums
+          </router-link>
+        </li>
+        <li>
+          <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
+            A-Z
+          </router-link>
+        </li>
+      </ul>
+    </PageBanner>
     <ContentLoader v-slot :loading="loading">
       <Tiles v-if="sortedItems.length > 0">
         <Tile v-for="item in sortedItems" :key="item.id"
@@ -29,9 +31,11 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import { orderBy } from 'lodash-es'
 
   export default defineComponent({
+    components: { PageBanner },
     props: {
       sort: { type: String, default: null },
     },
@@ -54,3 +58,7 @@
     },
   })
 </script>
+<style scoped>
+  .sort-banner :deep(.banner-copy) { width: 100%; }
+  .sort-banner-tabs { margin-top: 14px; }
+</style>

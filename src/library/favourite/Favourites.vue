@@ -1,34 +1,36 @@
 <template>
   <div>
-    <ul class="nav-underlined mb-3">
-      <li>
-        <router-link :to="{... $route, params: { }}">
-          Albums
-        </router-link>
-      </li>
-      <li>
-        <router-link :to="{... $route, params: { section: 'artists' }}">
-          Artists
-        </router-link>
-      </li>
-      <li>
-        <router-link :to="{... $route, params: { section: 'tracks' }}">
-          Tracks
-        </router-link>
-      </li>
-    </ul>
+    <PageBanner class="section-banner" title="Favourites">
+      <ul class="nav-underlined section-banner-tabs mb-0">
+        <li>
+          <router-link :to="{ name: 'favourites' }">
+            Albums
+          </router-link>
+        </li>
+        <li>
+          <router-link :to="{ name: 'favourites', params: { section: 'artists' }}">
+            Artists
+          </router-link>
+        </li>
+        <li>
+          <router-link :to="{ name: 'favourites', params: { section: 'tracks' }}">
+            Tracks
+          </router-link>
+        </li>
+      </ul>
+    </PageBanner>
     <ContentLoader v-slot :loading="details == null">
       <template v-if="section === 'artists'">
         <ArtistList v-if="details.artists.length > 0" :items="details.artists" />
-        <EmptyIndicator v-else />
+        <EmptyIndicator v-else icon="heart" label="No favourite artists yet" />
       </template>
       <template v-else-if="section === 'tracks'">
         <TrackList v-if="details.tracks.length > 0" :tracks="details.tracks" />
-        <EmptyIndicator v-else />
+        <EmptyIndicator v-else icon="heart" label="No favourite tracks yet" />
       </template>
       <template v-else>
         <AlbumList v-if="details.albums.length > 0" :items="details.albums" />
-        <EmptyIndicator v-else />
+        <EmptyIndicator v-else icon="heart" label="No favourite albums yet" />
       </template>
     </ContentLoader>
   </div>
@@ -40,12 +42,14 @@
   import TrackList from '@/library/track/TrackList.vue'
   import { useFavouriteStore } from '@/library/favourite/store'
   import { useApi } from '@/shared'
+  import PageBanner from '@/shared/components/PageBanner.vue'
 
   export default defineComponent({
     components: {
       AlbumList,
       ArtistList,
       TrackList,
+      PageBanner,
     },
     props: {
       section: { type: String, default: '' },
@@ -72,3 +76,7 @@
     },
   })
 </script>
+<style scoped>
+  .section-banner :deep(.banner-copy) { width: 100%; }
+  .section-banner-tabs { margin-top: 14px; }
+</style>

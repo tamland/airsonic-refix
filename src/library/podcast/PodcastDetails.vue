@@ -1,10 +1,8 @@
 <template>
   <ContentLoader v-slot :loading="podcast == null">
+    <PageBanner :title="podcast.name" eyebrow="PODCAST" />
     <Hero :image="podcast.image">
       <small>Podcast</small>
-      <h1 class="display-5 fw-bold">
-        {{ podcast.name }}
-      </h1>
       <OverflowFade v-if="podcast.description" class="mb-3">
         {{ podcast.description }}
       </OverflowFade>
@@ -47,6 +45,7 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import CellTrackNumber from '@/library/track/CellTrackNumber.vue'
   import CellActions from '@/library/track/CellActions.vue'
   import CellDuration from '@/library/track/CellDuration.vue'
@@ -59,6 +58,7 @@
 
   export default defineComponent({
     components: {
+      PageBanner,
       BaseTableHead,
       BaseTable,
       CellTitle,

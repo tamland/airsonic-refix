@@ -1,5 +1,6 @@
 <template>
   <div>
+    <PageBanner :title="query" eyebrow="SEARCH RESULTS" />
     <div v-if="result.albums.length > 0" class="mb-5">
       <h3 v-if="!type">
         Albums
@@ -40,12 +41,14 @@
   import AlbumList from '@/library/album/AlbumList.vue'
   import ArtistList from '@/library/artist/ArtistList.vue'
   import TrackList from '@/library/track/TrackList.vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
 
   export default defineComponent({
     components: {
       AlbumList,
       ArtistList,
       TrackList,
+      PageBanner,
     },
     props: {
       query: { type: String, required: true },

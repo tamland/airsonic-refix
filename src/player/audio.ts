@@ -23,7 +23,14 @@ export class AudioController {
   private replayGain: ReplayGain | null = null
 
   private context = new AudioContext()
-  private pipeline = creatPipeline(this.context, {})
+  private analyser = this.context.createAnalyser()
+  private pipeline = creatPipeline(this.context, this.analyser, {})
+
+  constructor() {
+    this.analyser.fftSize = 2048
+    this.analyser.smoothingTimeConstant = 0.35
+    this.analyser.connect(this.context.destination)
+  }
 
   ontimeupdate: (value: number) => void = () => { /* do nothing */ }
   ondurationchange: (value: number) => void = () => { /* do nothing */ }
@@ -38,6 +45,10 @@ export class AudioController {
 
   duration() {
     return this.pipeline.audio.duration
+  }
+
+  readSpectrum(target: Uint8Array<ArrayBuffer>) {
+    this.analyser.getByteFrequencyData(target)
   }
 
   setBuffer(url: string) {
@@ -86,7 +97,7 @@ export class AudioController {
 
     this.replayGain = options.replayGain || null
 
-    this.pipeline = creatPipeline(this.context, {
+    this.pipeline = creatPipeline(this.context, this.analyser, {
       url: options.url,
       volume: this.pipeline.volumeNode.gain.value,
       replayGain: this.replayGainFactor(),
@@ -192,7 +203,7 @@ export class AudioController {
   }
 }
 
-function creatPipeline(context: AudioContext, options: { url?: string, volume?: number, replayGain?: number }) {
+function creatPipeline(context: AudioContext, analyser: AnalyserNode, options: { url?: string, volume?: number, replayGain?: number }) {
   const audio = new Audio(options.url)
   audio.crossOrigin = 'anonymous'
   const sourceNode = context.createMediaElementSource(audio)
@@ -210,7 +221,7 @@ function creatPipeline(context: AudioContext, options: { url?: string, volume?: 
     .connect(volumeNode)
     .connect(replayGainNode)
     .connect(fadeNode)
-    .connect(context.destination)
+    .connect(analyser)
 
   function disconnect() {
     audio.pause()

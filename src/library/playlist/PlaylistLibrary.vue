@@ -1,22 +1,24 @@
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <ul class="nav-underlined">
-        <li>
-          <router-link :to="{... $route, params: {... $route.params, sort: null }}">
-            Recently added
-          </router-link>
-        </li>
-        <li>
-          <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
-            A-Z
-          </router-link>
-        </li>
-      </ul>
-      <b-button variant="link" @click="showAddModal = true">
-        <Icon icon="plus" />
-      </b-button>
-    </div>
+    <PageBanner class="playlist-library-banner" title="Playlists">
+      <div class="playlist-library-controls">
+        <ul class="nav-underlined mb-0">
+          <li>
+            <router-link :to="{... $route, params: {... $route.params, sort: null }}">
+              Recently added
+            </router-link>
+          </li>
+          <li>
+            <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
+              A-Z
+            </router-link>
+          </li>
+        </ul>
+        <b-button variant="transparent" class="playlist-create-trigger" aria-label="Create playlist" @click="showAddModal = true">
+          <Icon icon="plus" />
+        </b-button>
+      </div>
+    </PageBanner>
     <Tiles v-if="items.length > 0" square>
       <Tile
         v-for="item in items" :key="item.id"
@@ -39,13 +41,14 @@
         </template>
       </Tile>
     </Tiles>
-    <EmptyIndicator v-else />
-    <CreatePlaylistModal :visible.sync="showAddModal" />
+    <EmptyIndicator v-else icon="playlist" label="No playlists yet" />
+    <CreatePlaylistModal v-model:visible="showAddModal" />
   </div>
 </template>
 <script lang="ts">
   import { computed, defineComponent, ref } from 'vue'
   import CreatePlaylistModal from '@/library/playlist/CreatePlaylistModal.vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import { orderBy } from 'lodash-es'
   import { usePlaylistStore } from '@/library/playlist/store'
   import { usePlayerStore } from '@/player/store'
@@ -53,6 +56,7 @@
   export default defineComponent({
     components: {
       CreatePlaylistModal,
+      PageBanner,
     },
     props: {
       sort: { type: String, default: null },
@@ -85,3 +89,7 @@
     }
   })
 </script>
+<style scoped>
+  .playlist-library-banner :deep(.banner-copy) { width: 100%; }
+  .playlist-library-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
+</style>

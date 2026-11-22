@@ -1,4 +1,4 @@
-import Router from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import Login from '@/auth/Login.vue'
 import Queue from '@/player/Queue.vue'
 import Discover from '@/discover/Discover.vue'
@@ -20,10 +20,9 @@ import ArtistTracks from '@/library/artist/ArtistTracks.vue'
 import Files from '@/library/file/Files.vue'
 
 export function setupRouter(auth: AuthService) {
-  const router = new Router({
-    mode: 'history',
+  const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
     linkExactActiveClass: 'active',
-    base: import.meta.env.BASE_URL,
     routes: [
       {
         path: '/',
@@ -56,7 +55,7 @@ export function setupRouter(auth: AuthService) {
       },
       {
         name: 'albums',
-        path: '/albums/:sort',
+        path: '/albums/:sort?',
         component: AlbumLibrary,
         props: true
       },
@@ -121,7 +120,7 @@ export function setupRouter(auth: AuthService) {
       },
       {
         name: 'files',
-        path: '/files/:path*',
+        path: '/files/:path(.*)*',
         component: Files,
         props: true,
       },
@@ -148,16 +147,15 @@ export function setupRouter(auth: AuthService) {
       },
     ],
     scrollBehavior(to, from, savedPosition) {
-      return savedPosition || { x: 0, y: 0 }
+      return savedPosition || { left: 0, top: 0 }
     },
   })
 
-  router.beforeEach((to, from, next) => {
+  router.beforeEach((to) => {
     if (to.name !== 'login' && !auth.isAuthenticated()) {
-      next({ name: 'login', query: { returnTo: to.fullPath } })
-    } else {
-      next()
+      return { name: 'login', query: { returnTo: to.fullPath } }
     }
+    return true
   })
 
   return router

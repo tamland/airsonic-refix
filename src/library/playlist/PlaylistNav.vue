@@ -2,10 +2,6 @@
   <div class="mw-100">
     <small class="sidebar-heading text-muted">
       Playlists
-      <button type="button" class="btn btn-link btn-sm p-0 float-end" @click="showAddModal = true">
-        <Icon icon="plus" />
-      </button>
-      <CreatePlaylistModal :visible.sync="showAddModal" />
     </small>
 
     <router-link class="nav-link" :to="{name: 'playlist', params: { id: 'random' }}">
@@ -27,13 +23,9 @@
 </template>
 <script lang="ts">
   import { computed, defineComponent } from 'vue'
-  import CreatePlaylistModal from '@/library/playlist/CreatePlaylistModal.vue'
   import { usePlaylistStore } from '@/library/playlist/store'
 
   export default defineComponent({
-    components: {
-      CreatePlaylistModal
-    },
     setup() {
       const store = usePlaylistStore()
       const playlists = computed(() => {
@@ -42,12 +34,6 @@
       return {
         playlists,
         addTracks: store.addTracks
-      }
-    },
-    data() {
-      return {
-        playlistName: '',
-        showAddModal: false,
       }
     },
     methods: {

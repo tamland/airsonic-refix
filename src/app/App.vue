@@ -1,24 +1,29 @@
 <template>
-  <div>
+  <BApp>
     <component :is="layout">
-      <keep-alive max="3">
-        <router-view :key="$route.fullPath" />
-      </keep-alive>
+      <router-view v-slot="{ Component }">
+        <keep-alive max="3">
+          <component :is="Component" :key="$route.fullPath" />
+        </keep-alive>
+      </router-view>
     </component>
+    <Player />
     <ErrorToast />
-  </div>
+  </BApp>
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
   import ErrorToast from './ErrorToast.vue'
   import Default from '@/app/layout/Default.vue'
   import Fullscreen from '@/app/layout/Fullscreen.vue'
+  import Player from '@/player/Player.vue'
 
   export default defineComponent({
     components: {
       ErrorToast,
       Default,
       Fullscreen,
+      Player,
     },
     computed: {
       layout(): string {

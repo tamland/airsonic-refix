@@ -12,10 +12,8 @@ import OverflowMenu from './OverflowMenu.vue'
 import Slider from './Slider.vue'
 import Tiles from './Tiles.vue'
 import Tile from './Tile.vue'
-import {
-  BButton,
-  BModal,
-} from 'bootstrap-vue'
+import { BButton } from 'bootstrap-vue-next'
+import BModal from './BModalCompat.vue'
 
 export const components = {
   Avatar,

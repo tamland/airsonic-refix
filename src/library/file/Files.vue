@@ -1,10 +1,6 @@
 <template>
   <div>
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h1 class="mb-0 me-2 text-truncate">
-        Files
-      </h1>
-    </div>
+    <PageBanner title="Files" />
     <ContentLoader v-slot :loading="item === null">
       <BaseTable>
         <BaseTableHead />
@@ -42,6 +38,7 @@
 <script lang="ts">
   import { defineComponent } from 'vue'
   import { Directory, Track } from '@/shared/api'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import BaseTable from '@/library/track/BaseTable.vue'
   import BaseTableHead from '@/library/track/BaseTableHead.vue'
   import CellTrackNumber from '@/library/track/CellTrackNumber.vue'
@@ -52,6 +49,7 @@
 
   export default defineComponent({
     components: {
+      PageBanner,
       BaseTable,
       BaseTableHead,
       CellTrackNumber,

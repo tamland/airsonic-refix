@@ -1,12 +1,16 @@
 <template>
   <div>
-    <ul class="nav-underlined mb-3">
-      <li v-for="{ value, text } in options" :key="value">
-        <router-link :to="{... $route, params: {... $route.params, sort: value }}">
-          {{ text }}
-        </router-link>
-      </li>
-    </ul>
+    <PageBanner class="album-library-banner" :title="sort === 'random' ? 'Random Albums' : 'Albums'" eyebrow="ALBUM LIBRARY">
+      <div class="album-library-banner-controls">
+        <ul class="nav-underlined mb-0">
+          <li v-for="{ value, text } in options" :key="value">
+            <router-link :to="{ name: 'albums', params: { sort: value }}">
+              {{ text }}
+            </router-link>
+          </li>
+        </ul>
+      </div>
+    </PageBanner>
     <AlbumList :items="albums" />
     <EmptyIndicator v-if="!loading && albums.length === 0" />
     <InfiniteLoader :loading="loading" :has-more="hasMore" @load-more="loadMore" />
@@ -15,14 +19,16 @@
 <script lang="ts">
   import { defineComponent } from 'vue'
   import AlbumList from './AlbumList.vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
   import { Album, AlbumSort } from '@/shared/api'
 
   export default defineComponent({
     components: {
       AlbumList,
+      PageBanner,
     },
     props: {
-      sort: { type: String, required: true },
+      sort: { type: String, default: 'recently-added' },
     },
     data() {
       return {
@@ -65,3 +71,7 @@
     }
   })
 </script>
+<style scoped>
+  .album-library-banner :deep(.banner-copy) { width: 100%; }
+  .album-library-banner-controls { position: relative; z-index: 2; margin-top: 14px; }
+</style>

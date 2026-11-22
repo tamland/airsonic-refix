@@ -1,18 +1,19 @@
 <template>
   <div>
-    <h1>{{ id }}</h1>
-    <ul class="nav-underlined mb-3">
-      <li>
-        <router-link :to="{... $route, params: { }}">
-          Albums
-        </router-link>
-      </li>
-      <li>
-        <router-link :to="{... $route, params: { section: 'tracks' }}">
-          Tracks
-        </router-link>
-      </li>
-    </ul>
+    <PageBanner class="section-banner" :title="id" eyebrow="GENRE">
+      <ul class="nav-underlined section-banner-tabs mb-0">
+        <li>
+          <router-link :to="{... $route, params: { }}">
+            Albums
+          </router-link>
+        </li>
+        <li>
+          <router-link :to="{... $route, params: { section: 'tracks' }}">
+            Tracks
+          </router-link>
+        </li>
+      </ul>
+    </PageBanner>
     <template v-if="section === 'tracks'">
       <InfiniteList v-slot="{ items }" key="tracks" :load="loadTracks">
         <TrackList :tracks="items" />
@@ -30,12 +31,14 @@
   import AlbumList from '@/library/album/AlbumList.vue'
   import TrackList from '@/library/track/TrackList.vue'
   import InfiniteList from '@/shared/components/InfiniteList.vue'
+  import PageBanner from '@/shared/components/PageBanner.vue'
 
   export default defineComponent({
     components: {
       AlbumList,
       TrackList,
       InfiniteList,
+      PageBanner,
     },
     props: {
       id: { type: String, required: true },
@@ -51,3 +54,7 @@
     }
   })
 </script>
+<style scoped>
+  .section-banner :deep(.banner-copy) { width: 100%; }
+  .section-banner-tabs { margin-top: 14px; }
+</style>

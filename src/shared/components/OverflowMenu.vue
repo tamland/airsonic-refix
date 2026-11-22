@@ -3,7 +3,7 @@
     align="end"
     :direction="direction"
     :variant="variant"
-    :toggle-class="variant === 'link' ? 'p-0' : ''"
+    :toggle-class="variant === 'link' ? 'p-0 overflow-menu-toggle' : 'overflow-menu-toggle'"
     :disabled="disabled"
   >
     <template #button-content>

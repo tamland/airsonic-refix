@@ -1,12 +1,13 @@
 <template>
   <VueSlider
     v-bind="$attrs"
-    :value="progress"
+    :model-value="progress"
     :min="0"
     :max="1"
     :interval="0.00001"
     :lazy="true"
     :contained="true"
+    :disabled="playerStore.duration <= 0"
     :dot-options="{tooltip: 'always'}"
     :tooltip-formatter="formatter"
     @change="seek"

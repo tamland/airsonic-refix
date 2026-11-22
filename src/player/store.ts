@@ -6,22 +6,25 @@ import { AudioController, ReplayGainMode } from '@/player/audio'
 import { useMainStore } from '@/shared/store'
 
 localStorage.removeItem('player.mute')
-localStorage.removeItem('queue')
-localStorage.removeItem('queueIndex')
-
 const storedVolume = parseFloat(localStorage.getItem('player.volume') || '1.0')
 const storedReplayGainMode = parseInt(localStorage.getItem('player.replayGainMode') ?? '0')
 const storedPodcastPlaybackRate = parseFloat(localStorage.getItem('player.podcastPlaybackRate') || '1.0')
+const storedQueue = readStoredQueue()
+const storedQueueIndex = storedQueue && storedQueue.length > 0
+  ? clampQueueIndex(Number.parseInt(localStorage.getItem('queueIndex') || '-1', 10), storedQueue.length)
+  : -1
+const storedCurrentTime = Number(localStorage.getItem('player.currentTime')) || 0
 const mediaSession: MediaSession | undefined = navigator.mediaSession
 const audio = new AudioController()
+let queueLoadPromise: Promise<void> | null = null
 
 export const usePlayerStore = defineStore('player', {
   state: () => ({
-    queue: null as null | Track[],
-    queueIndex: -1,
+    queue: storedQueue as null | Track[],
+    queueIndex: storedQueueIndex,
     isPlaying: false,
-    duration: 0, // duration of current track in seconds
-    currentTime: 0, // position of current track in seconds
+    duration: storedQueue && storedQueueIndex >= 0 ? storedQueue[storedQueueIndex].duration : 0,
+    currentTime: storedCurrentTime, // position of current track in seconds
     streamTitle: null as null | string,
     replayGainMode: storedReplayGainMode as ReplayGainMode,
     repeat: localStorage.getItem('player.repeat') !== 'false',
@@ -79,7 +82,7 @@ export const usePlayerStore = defineStore('player', {
         shuffle(tracks, index)
         index = 0
       }
-      if (!trackListEquals(this.queue || [], tracks)) {
+      if (!trackListEquals(this.queue || [], tracks) || this.queue?.some(track => !track.url)) {
         this.setQueue(tracks)
       }
       this.setQueueIndex(index)
@@ -113,12 +116,25 @@ export const usePlayerStore = defineStore('player', {
       }
     },
     async loadQueue() {
-      const { tracks, currentTrack, currentTrackPosition } = await this.api.getPlayQueue()
-      this.setQueue(tracks)
-      this.setQueueIndex(currentTrack)
-      this.setPaused()
-      await audio.changeTrack({ ...this.track, paused: true, playbackRate: this.playbackRate })
-      await audio.seek(currentTrackPosition)
+      const pending = queueLoadPromise || (queueLoadPromise = (async() => {
+        const { tracks, currentTrack, currentTrackPosition } = await this.api.getPlayQueue()
+        this.setQueue(tracks)
+        this.setQueueIndex(currentTrack)
+        this.setPaused()
+        await audio.changeTrack({ ...this.track, paused: true, playbackRate: this.playbackRate })
+        await audio.seek(currentTrackPosition)
+      })())
+
+      try {
+        await pending
+      } finally {
+        if (queueLoadPromise === pending) queueLoadPromise = null
+      }
+    },
+    readSpectrum(target: Uint8Array<ArrayBuffer>) {
+      if (!this.isPlaying) return false
+      audio.readSpectrum(target)
+      return true
     },
     async resetQueue() {
       this.setQueueIndex(0)
@@ -243,6 +259,12 @@ export const usePlayerStore = defineStore('player', {
 })
 
 export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainStore: ReturnType<typeof useMainStore>, api: API) {
+  playerStore.queue?.forEach((track) => {
+    if (!track.image && track.coverArtId) {
+      track.image = api.getCoverArtUrlForId(track.coverArtId)
+    }
+  })
+
   audio.ontimeupdate = (value: number) => {
     playerStore.currentTime = value
   }
@@ -274,6 +296,34 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
 
   audio.setReplayGainMode(storedReplayGainMode)
   audio.setVolume(storedVolume)
+
+  watch(
+    () => [playerStore.queue, playerStore.queueIndex],
+    () => {
+      if (!playerStore.queue) {
+        localStorage.removeItem('queue')
+        localStorage.removeItem('queueIndex')
+        localStorage.removeItem('player.currentTime')
+        return
+      }
+
+      const cachedTracks = playerStore.queue.map(stripPlaybackUrls)
+      localStorage.setItem('queue', JSON.stringify(cachedTracks))
+      localStorage.setItem('queueIndex', String(playerStore.queueIndex))
+    },
+    { deep: true }
+  )
+
+  let lastLocalSave = Date.now()
+  watch(
+    () => playerStore.currentTime,
+    (currentTime) => {
+      if (Date.now() - lastLocalSave >= 1000) {
+        lastLocalSave = Date.now()
+        localStorage.setItem('player.currentTime', String(currentTime))
+      }
+    }
+  )
 
   const track = playerStore.track
   if (track?.url) {
@@ -375,5 +425,41 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
           return api.savePlayQueue(playerStore.queue!, playerStore.track, playerStore.currentTime)
         }
       })
+  }
+}
+
+function readStoredQueue(): Track[] | null {
+  try {
+    const value = JSON.parse(localStorage.getItem('queue') || 'null')
+    if (!Array.isArray(value) || value.some(track => !track || typeof track.id !== 'string')) {
+      return null
+    }
+    return value.map((track: Track) => {
+      const cachedTrack = stripPlaybackUrls(track)
+      cachedTrack.coverArtId = cachedTrack.coverArtId || getCoverArtId(track.image)
+      return cachedTrack
+    })
+  } catch {
+    return null
+  }
+}
+
+function clampQueueIndex(index: number, length: number): number {
+  return Number.isInteger(index) && index >= 0 && index < length ? index : -1
+}
+
+function stripPlaybackUrls(track: Track): Track {
+  const cachedTrack = { ...track }
+  delete cachedTrack.url
+  delete cachedTrack.image
+  return cachedTrack
+}
+
+function getCoverArtId(image?: string): string | undefined {
+  if (!image) return undefined
+  try {
+    return new URL(image, window.location.origin).searchParams.get('id') || undefined
+  } catch {
+    return undefined
   }
 }

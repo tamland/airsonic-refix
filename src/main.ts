@@ -1,8 +1,11 @@
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 import '@/style/main.scss'
-import Vue, { markRaw, watch } from 'vue'
-import Router from 'vue-router'
+import { createApp, markRaw, watch } from 'vue'
 import AppComponent from '@/app/App.vue'
-import { createApp } from '@/shared/compat'
 import { components } from '@/shared/components'
 import { setupRouter } from '@/shared/router'
 import { useMainStore } from '@/shared/store'
@@ -10,12 +13,13 @@ import { API } from '@/shared/api'
 import { createAuth } from '@/auth/service'
 import { setupAudio, usePlayerStore } from './player/store'
 import { createApi } from '@/shared'
-import { createPinia, PiniaVuePlugin } from 'pinia'
+import { createPinia } from 'pinia'
 import { useFavouriteStore } from '@/library/favourite/store'
 import { usePlaylistStore } from '@/library/playlist/store'
+import { BApp } from 'bootstrap-vue-next'
 
-declare module 'vue/types/vue' {
-  interface Vue {
+declare module 'vue' {
+  interface ComponentCustomProperties {
     $api: API
   }
 }
@@ -26,9 +30,6 @@ declare module 'pinia' {
   }
 }
 
-Vue.use(Router)
-Vue.use(PiniaVuePlugin)
-
 const auth = createAuth()
 const api = createApi(auth)
 const router = setupRouter(auth)
@@ -38,21 +39,34 @@ const pinia = createPinia()
     store.api = markRaw(api)
   })
 
+const app = createApp(AppComponent)
+app.use(pinia)
+app.use(auth)
+app.use(api)
+
 const mainStore = useMainStore(pinia)
 const playerStore = usePlayerStore(pinia)
+
+app.config.errorHandler = (err) => {
+  // eslint-disable-next-line
+  console.error(err)
+  mainStore.setError(err instanceof Error ? err : new Error(String(err)))
+}
 
 setupAudio(playerStore, mainStore, api)
 
 watch(
   () => mainStore.isLoggedIn,
-  (value) => {
-    if (value) {
-      return Promise.all([
-        useFavouriteStore().load(),
-        usePlaylistStore().load(),
-        playerStore.loadQueue(),
-      ])
-    }
+  async(value) => {
+    if (!value) return
+
+    await Promise.all([
+      useFavouriteStore().load(),
+      usePlaylistStore().load(),
+      playerStore.loadQueue().catch((error: unknown) => {
+        mainStore.setError(error instanceof Error ? error : new Error(String(error)))
+      }),
+    ])
   })
 
 router.beforeEach((to, from, next) => {
@@ -60,19 +74,11 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-const app = createApp(AppComponent, { router, pinia, store: playerStore })
-
-app.config.errorHandler = (err: Error) => {
-  // eslint-disable-next-line
-  console.error(err)
-  mainStore.setError(err)
-}
-
-app.use(auth)
-app.use(api)
+app.use(router)
 
 Object.entries(components).forEach(([key, value]) => {
   app.component(key, value as any)
 })
+app.component('BApp', BApp)
 
 app.mount('#app')

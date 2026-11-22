@@ -7,51 +7,50 @@
       </button>
     </div>
 
-    <router-link class="nav-link" :to="{name: 'home'}" exact>
-      <Icon icon="discover" class="" /> Discover
-    </router-link>
+    <div class="sidebar-primary-nav">
+      <router-link class="nav-link" :to="{name: 'home'}" exact>
+        <Icon icon="home" /> Home
+      </router-link>
+      <router-link class="nav-link" :to="{name: 'queue'}">
+        <Icon icon="song" /> Playing
+      </router-link>
+    </div>
 
-    <router-link class="nav-link" :to="{name: 'queue'}">
-      <Icon icon="soundwave" /> Playing
-    </router-link>
+    <div class="sidebar-library-nav">
+      <router-link class="nav-link" :to="{name: 'albums-default'}">
+        <Icon icon="album" /> Albums
+      </router-link>
 
-    <small class="sidebar-heading text-muted">
-      Library
-    </small>
+      <router-link class="nav-link" :to="{name: 'artists'}">
+        <Icon icon="artist" /> Artists
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'albums-default'}">
-      <Icon icon="library" /> Albums
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'genres'}">
+        <Icon icon="stack" /> Genres
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'artists'}">
-      <Icon icon="library" /> Artists
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'playlists'}">
+        <Icon icon="playlist" /> Playlists
+      </router-link>
 
-    <router-link class="nav-item nav-link" :to="{name: 'genres'}">
-      <Icon icon="library" /> Genres
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'favourites'}">
+        <Icon icon="heart" /> Favourites
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'playlists'}">
-      <Icon icon="list" /> Playlists
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'radio'}">
+        <Icon icon="radio" /> Radio
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'favourites'}">
-      <Icon icon="heart" /> Favourites
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'podcasts'}">
+        <Icon icon="podcast" /> Podcasts
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'podcasts'}">
-      <Icon icon="podcast" /> Podcasts
-    </router-link>
+      <router-link class="nav-link" :to="{name: 'files'}">
+        <Icon icon="files" /> Files
+      </router-link>
 
-    <router-link class="nav-link" :to="{name: 'radio'}">
-      <Icon icon="radio" /> Radio
-    </router-link>
-
-    <router-link class="nav-link" :to="{name: 'files'}">
-      <Icon icon="files" /> Files
-    </router-link>
-
-    <PlaylistNav />
+      <PlaylistNav />
+    </div>
   </nav>
 </template>
 <script lang="ts">

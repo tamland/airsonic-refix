@@ -20,6 +20,44 @@
         <div class="px-3 py-1">
           {{ store.username }}
         </div>
+        <button class="dropdown-item d-flex align-items-center justify-content-between" @click.stop="showColourOptions = !showColourOptions">
+          <span>Colours</span>
+          <Icon :icon="showColourOptions ? 'chevron-right' : 'chevron-right'" :class="{'colour-menu-open': showColourOptions}" />
+        </button>
+        <div v-if="showColourOptions" class="colour-options px-3 py-2">
+          <div class="colour-picker-row">
+            <label for="accent-colour">Accent colour</label>
+            <input id="accent-colour" v-model="accentColor" type="color" aria-label="Choose interface accent colour" @input="applyAccentColor">
+          </div>
+          <div class="colour-picker-row">
+            <label for="background-colour">Background colour</label>
+            <input id="background-colour" v-model="backgroundColor" type="color" aria-label="Choose interface background colour" @input="applyBackgroundColor">
+          </div>
+          <label class="artwork-tint-option">
+            <input v-model="tintAlbumArt" type="checkbox" @change="applyArtworkTint">
+            <span>Tint album art with accent colour</span>
+          </label>
+          <div v-if="tintAlbumArt" class="artwork-tint-control">
+            <div class="d-flex align-items-center justify-content-between">
+              <label for="artwork-tint-amount">Tint amount</label>
+              <output>{{ tintAmount }}%</output>
+            </div>
+            <input
+              id="artwork-tint-amount"
+              v-model.number="tintAmount"
+              class="artwork-tint-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              :style="{ '--tint-level': `${tintAmount}%` }"
+              @input="applyArtworkTint"
+            >
+          </div>
+          <button class="colour-reset" type="button" @click.stop="resetColours">
+            Reset colours
+          </button>
+        </div>
         <hr class="dropdown-divider">
         <DropdownItem :href="store.server" target="_blank" rel="noopener noreferrer">
           Server <Icon icon="link" />
@@ -62,9 +100,74 @@
       return {
         isScanning: false,
         showAboutModal: false,
+        showColourOptions: false,
+        accentColor: '#6265f5',
+        backgroundColor: '#10182b',
+        tintAlbumArt: false,
+        tintAmount: 56,
       }
     },
+    created() {
+      const savedAccent = localStorage.getItem('ui.accentColor')
+      const savedBackground = localStorage.getItem('ui.backgroundColor')
+      const savedTintAmount = Number(localStorage.getItem('ui.artworkTintAmount'))
+      this.tintAlbumArt = localStorage.getItem('ui.tintAlbumArt') === 'true'
+      if (Number.isFinite(savedTintAmount) && localStorage.getItem('ui.artworkTintAmount') !== null) {
+        this.tintAmount = Math.min(100, Math.max(0, savedTintAmount))
+      }
+      if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+        this.accentColor = savedAccent
+      }
+      if (savedBackground && /^#[0-9a-f]{6}$/i.test(savedBackground)) {
+        this.backgroundColor = savedBackground
+      }
+      this.applyAccentColor()
+      this.applyBackgroundColor()
+      this.applyArtworkTint()
+    },
     methods: {
+      applyAccentColor() {
+        const color = this.accentColor.slice(1)
+        const channels = [0, 2, 4].map(index => parseInt(color.slice(index, index + 2), 16))
+        const toHex = (values: number[]) => `#${values.map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}`
+        const lighten = (amount: number) => toHex(channels.map(value => value + (255 - value) * amount))
+        const darken = (amount: number) => toHex(channels.map(value => value * (1 - amount)))
+        const root = document.documentElement
+        root.style.setProperty('--app-accent', this.accentColor)
+        root.style.setProperty('--app-accent-dark', darken(0.2))
+        root.style.setProperty('--app-accent-soft', lighten(0.28))
+        root.style.setProperty('--app-accent-rgb', channels.join(', '))
+        root.style.setProperty('--bs-primary', this.accentColor)
+        root.style.setProperty('--bs-primary-rgb', channels.join(', '))
+        localStorage.setItem('ui.accentColor', this.accentColor)
+      },
+      applyBackgroundColor() {
+        const color = this.backgroundColor.slice(1)
+        const channels = [0, 2, 4].map(index => parseInt(color.slice(index, index + 2), 16))
+        const toHex = (values: number[]) => `#${values.map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}`
+        const lighten = (amount: number) => toHex(channels.map(value => value + (255 - value) * amount))
+        const root = document.documentElement
+        root.style.setProperty('--app-background', this.backgroundColor)
+        root.style.setProperty('--app-background-surface', lighten(0.06))
+        root.style.setProperty('--app-background-raised', lighten(0.11))
+        root.style.setProperty('--app-background-rgb', channels.join(', '))
+        root.style.setProperty('--bs-body-bg', this.backgroundColor)
+        localStorage.setItem('ui.backgroundColor', this.backgroundColor)
+      },
+      applyArtworkTint() {
+        document.documentElement.style.setProperty('--app-artwork-tint-opacity', this.tintAlbumArt ? String(this.tintAmount / 100) : '0')
+        localStorage.setItem('ui.tintAlbumArt', String(this.tintAlbumArt))
+        localStorage.setItem('ui.artworkTintAmount', String(this.tintAmount))
+      },
+      resetColours() {
+        this.accentColor = '#6265f5'
+        this.backgroundColor = '#10182b'
+        this.tintAlbumArt = false
+        this.tintAmount = 56
+        this.applyAccentColor()
+        this.applyBackgroundColor()
+        this.applyArtworkTint()
+      },
       async scan() {
         if (this.isScanning) {
           return
@@ -88,3 +191,20 @@
     }
   })
 </script>
+<style scoped>
+  .colour-options { min-width: 230px; border-top: 1px solid rgba(220, 228, 255, .1); border-bottom: 1px solid rgba(220, 228, 255, .1); }
+  .colour-picker-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem 0; }
+  .colour-picker-row label { margin: 0; color: #e1e6f7; font-size: .82rem; }
+  .colour-picker-row input[type="color"] { width: 34px; height: 30px; flex: 0 0 34px; padding: 2px; border: 1px solid rgba(220, 228, 255, .2); border-radius: 8px; background: transparent; cursor: pointer; }
+  .artwork-tint-option { display: flex; align-items: center; gap: .55rem; margin: .35rem 0 0; color: #e1e6f7; font-size: .8rem; cursor: pointer; }
+  .artwork-tint-option input { accent-color: var(--app-accent); }
+  .artwork-tint-control { margin-top: .35rem; color: #d2daef; font-size: .76rem; }
+  .artwork-tint-control label { margin: 0; }
+  .artwork-tint-control output { color: #fff; font-variant-numeric: tabular-nums; }
+  .artwork-tint-slider { display: block; width: 100%; height: 16px; margin: .3rem 0 0; appearance: none; -webkit-appearance: none; border: 0; background: linear-gradient(to right, var(--app-accent) 0, var(--app-accent) var(--tint-level), rgba(210,219,245,.24) var(--tint-level), rgba(210,219,245,.24) 100%) center / 100% 3px no-repeat; cursor: pointer; }
+  .artwork-tint-slider::-webkit-slider-thumb { width: 10px; height: 10px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 50%; background: white; box-shadow: 0 1px 5px #090c20; }
+  .artwork-tint-slider::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: white; box-shadow: 0 1px 5px #090c20; }
+  .colour-reset { width: 100%; margin-top: .45rem; padding: .4rem 0 0; border: 0; border-top: 1px solid rgba(220, 228, 255, .1); color: #cbd3eb; background: transparent; text-align: left; font-size: .8rem; }
+  .colour-reset:hover { color: white; }
+  .colour-menu-open { transform: rotate(90deg); }
+</style>

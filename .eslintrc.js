@@ -16,7 +16,6 @@ module.exports = {
   rules: {
     'vue/script-indent': ['error', 2, { baseIndent: 1 }],
     'vue/no-unused-components': 'warn',
-    'vue/component-tags-order': 'error',
     'vue/valid-v-slot': 'off', // Bug: https://github.com/vuejs/eslint-plugin-vue/issues/1229
     'vue/max-attributes-per-line': 'off',
     'vue/html-closing-bracket-newline': 'off',

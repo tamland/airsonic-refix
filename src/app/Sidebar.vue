@@ -32,14 +32,25 @@
   })
 </script>
 <style>
-  .sidebar-container .nav {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+  .sidebar-container {
+    background: linear-gradient(180deg, var(--app-background), var(--app-background-surface));
+    border-right: 1px solid rgba(176, 190, 232, .1);
+    flex: 0 0 226px;
   }
+  .sidebar-container .nav {
+    padding: 0.5rem 0.75rem;
+  }
+  .sidebar-primary-nav {
+    margin: 0 .45rem .75rem;
+    padding-bottom: .7rem;
+    border-bottom: 1px solid rgba(176, 190, 232, .16);
+  }
+  .sidebar-primary-nav .nav-link { padding-left: .4rem; padding-right: .4rem; }
+  .sidebar-library-nav .nav-link { padding-left: .85rem; padding-right: .85rem; }
 
   .sidebar-container .sidebar-fixed {
     padding-bottom: 100px;
-    width: 250px;
+    width: 226px;
     position: sticky;
     top: 0;
     max-height: 100vh;
@@ -52,7 +63,7 @@
   }
 
   .sidebar-container .sidebar-brand {
-    padding: 1rem 1rem 0.75rem;
+    padding: 1rem .7rem 1.5rem;
   }
 
   .sidebar-container .sidebar-heading {
@@ -68,24 +79,39 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    border-radius: 12px;
+    padding: .7rem .85rem;
+    color: #b9c3e5;
+    font-size: .92rem;
   }
 
   .sidebar-container a.nav-link .icon {
-    margin-right: 0.75rem;
+    margin-right: 0.85rem;
+    width: 1.15em;
+    height: 1.15em;
+    color: #aab7e8;
+    filter: drop-shadow(0 1px 5px rgba(136, 151, 255, .25));
   }
 
   .sidebar-container .nav-link:not(.router-link-active) .icon {
-    color: var(--bs-secondary-color);
+    color: #aab7e8;
   }
   .sidebar-container .nav-link:hover {
     color: inherit;
     background-color: rgba(255, 255, 255, 0.045);
   }
   .sidebar-container .nav-link.router-link-active {
-    color: var(--bs-primary);
-    background-color: rgba(255, 255, 255, 0.045);
+    color: white;
+    border: 1px solid rgba(var(--app-accent-rgb), .38);
+    background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .4), rgba(var(--app-accent-rgb), .18));
+    box-shadow: 0 4px 14px rgba(var(--app-accent-rgb), .13), inset 0 1px 0 rgba(255,255,255,.17);
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
   }
   .sidebar-container .nav-link.router-link-active:hover {
-    color: var(--bs-primary);
+    color: white;
+  }
+  @media (max-width: 767px) {
+    .sidebar-container { flex: 0 0 auto; }
   }
 </style>

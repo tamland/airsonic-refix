@@ -27,13 +27,18 @@
   import iconFolder from '@iconify-icons/bi/folder'
   import iconHeart from '@iconify-icons/bi/heart'
   import iconHeartFill from '@iconify-icons/bi/heart-fill'
+  import iconHome from '@iconify-icons/bi/house-door-fill'
+  import iconSearch from '@iconify-icons/bi/search'
+  import iconAlbum from '@iconify-icons/bi/disc-fill'
+  import iconArtist from '@iconify-icons/bi/person-fill'
+  import iconSong from '@iconify-icons/bi/music-note-beamed'
+  import iconSettings from '@iconify-icons/bi/gear-fill'
   import iconLibrary from '@iconify-icons/bi/collection'
   import iconLink from '@iconify-icons/bi/box-arrow-up-right'
   import iconList from '@iconify-icons/bi/list-ul'
   import iconMute from '@iconify-icons/bi/volume-mute-fill'
   import iconNav from '@iconify-icons/bi/list'
   import iconPause from '@iconify-icons/bi/pause-fill'
-  import iconPerson from '@iconify-icons/bi/person-fill'
   import iconPlay from '@iconify-icons/bi/play-fill'
   import iconPlaylist from '@iconify-icons/bi/music-note-list'
   import iconPlus from '@iconify-icons/bi/plus'
@@ -61,13 +66,19 @@
     folder: iconFolder.body,
     heart: iconHeart.body,
     'heart-fill': iconHeartFill.body,
+    home: iconHome.body,
+    search: iconSearch.body,
+    album: iconAlbum.body,
+    artist: iconArtist.body,
+    song: iconSong.body,
+    settings: iconSettings.body,
     library: iconLibrary.body,
     link: iconLink.body,
     list: iconList.body,
     mute: iconMute.body,
     nav: iconNav.body,
     pause: iconPause.body,
-    person: iconPerson.body,
+    person: iconArtist.body,
     play: iconPlay.body,
     playlist: iconPlaylist.body,
     plus: iconPlus.body,
