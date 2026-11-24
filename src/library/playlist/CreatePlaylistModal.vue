@@ -1,8 +1,8 @@
 <template>
-  <b-modal :visible="visible" title="New Playlist" no-footer @update:visible="updateVisible">
+  <b-modal :visible="visible" :title="$t('newPlaylist')" no-footer @update:visible="updateVisible">
     <form @submit.prevent="confirm">
       <div class="mb-3">
-        <label class="form-label" for="new-playlist-name">Name</label>
+        <label class="form-label" for="new-playlist-name">{{ $t('name') }}</label>
         <input
           id="new-playlist-name"
           v-model="name"
@@ -13,12 +13,12 @@
           @input="errorMessage = ''"
         >
         <div v-if="errorMessage" class="invalid-feedback">
-          {{ errorMessage }}
+          {{ errorMessage && $t(errorMessage) }}
         </div>
       </div>
       <div class="d-flex justify-content-end">
         <button type="submit" class="btn btn-primary app-modal-action" :disabled="creating">
-          {{ creating ? 'Creating…' : 'Create' }}
+          {{ creating ? $t('creating') : $t('create') }}
         </button>
       </div>
     </form>
@@ -29,6 +29,7 @@
   import { defineComponent, ref, PropType } from 'vue'
   import { usePlaylistStore } from '@/library/playlist/store'
   import { Track } from '@/shared/api'
+  import type { MessageKey } from '@/shared/i18n'
 
   export default defineComponent({
     props: {
@@ -38,7 +39,7 @@
     emits: ['update:visible'],
     setup(props, { emit }) {
       const name = ref('')
-      const errorMessage = ref('')
+      const errorMessage = ref<MessageKey | ''>('')
       const creating = ref(false)
       const store = usePlaylistStore()
       function updateVisible(value: boolean) {
@@ -53,7 +54,7 @@
         const playlistName = name.value.trim()
         if (creating.value) return
         if (!playlistName) {
-          errorMessage.value = 'Enter a playlist name.'
+          errorMessage.value = 'enterAPlaylistName'
           return
         }
 
@@ -63,7 +64,7 @@
           await store.create(playlistName, props.tracks?.map(item => item.id))
           updateVisible(false)
         } catch {
-          errorMessage.value = 'Could not create the playlist. Try again.'
+          errorMessage.value = 'couldNotCreateThePlaylistTryAgain'
         } finally {
           creating.value = false
         }

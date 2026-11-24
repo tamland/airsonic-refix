@@ -1,20 +1,20 @@
 <template>
   <div>
-    <PageBanner class="section-banner" title="Favourites">
+    <PageBanner class="section-banner" :title="$t('favourites')">
       <ul class="nav-underlined section-banner-tabs mb-0">
         <li>
           <router-link :to="{ name: 'favourites' }">
-            Albums
+            {{ $t('albums') }}
           </router-link>
         </li>
         <li>
           <router-link :to="{ name: 'favourites', params: { section: 'artists' }}">
-            Artists
+            {{ $t('artists') }}
           </router-link>
         </li>
         <li>
           <router-link :to="{ name: 'favourites', params: { section: 'tracks' }}">
-            Tracks
+            {{ $t('tracks') }}
           </router-link>
         </li>
       </ul>
@@ -22,15 +22,15 @@
     <ContentLoader v-slot :loading="details == null">
       <template v-if="section === 'artists'">
         <ArtistList v-if="details.artists.length > 0" :items="details.artists" />
-        <EmptyIndicator v-else icon="heart" label="No favourite artists yet" />
+        <EmptyIndicator v-else icon="heart" :label="$t('noFavouriteArtistsYet')" />
       </template>
       <template v-else-if="section === 'tracks'">
         <TrackList v-if="details.tracks.length > 0" :tracks="details.tracks" />
-        <EmptyIndicator v-else icon="heart" label="No favourite tracks yet" />
+        <EmptyIndicator v-else icon="heart" :label="$t('noFavouriteTracksYet')" />
       </template>
       <template v-else>
         <AlbumList v-if="details.albums.length > 0" :items="details.albums" />
-        <EmptyIndicator v-else icon="heart" label="No favourite albums yet" />
+        <EmptyIndicator v-else icon="heart" :label="$t('noFavouriteAlbumsYet')" />
       </template>
     </ContentLoader>
   </div>

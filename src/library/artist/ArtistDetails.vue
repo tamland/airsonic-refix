@@ -1,6 +1,6 @@
 <template>
   <ContentLoader v-slot :loading="item == null">
-    <PageBanner class="artwork-banner" :title="item.name" eyebrow="ARTIST">
+    <PageBanner class="artwork-banner" :title="item.name" :eyebrow="$t('artist')">
       <div class="artwork-banner-content">
         <div v-if="item.image" class="artwork-banner-artwork">
           <img :src="item.image" :alt="item.name">
@@ -16,8 +16,8 @@
             >
               {{ genre }}
             </router-link>
-            <span class="artwork-banner-pill">{{ item.albumCount }} albums</span>
-            <span class="artwork-banner-pill">{{ item.trackCount }} tracks</span>
+            <span class="artwork-banner-pill">{{ $tc('albumCount', item.albumCount) }}</span>
+            <span class="artwork-banner-pill">{{ $tc('trackCount', item.trackCount) }}</span>
           </div>
 
           <div v-if="item.lastFmUrl || item.musicBrainzUrl" class="d-flex gap-2 mt-2">
@@ -35,12 +35,12 @@
 
           <div class="banner-actions text-nowrap">
             <b-button variant="primary" :disabled="item.topTracks.length === 0" class="me-2" @click="playNow">
-              <Icon icon="play" /> Play
+              <Icon icon="play" /> {{ $t('play') }}
             </b-button>
-            <b-button variant="transparent" :disabled="item.topTracks.length === 0" class="me-2" title="Shuffle" @click="shuffleNow">
+            <b-button variant="transparent" :disabled="item.topTracks.length === 0" class="me-2" :title="$t('shuffle')" @click="shuffleNow">
               <Icon icon="shuffle" />
             </b-button>
-            <b-button variant="transparent" class="me-2" title="Favourite" @click="toggleFavourite">
+            <b-button variant="transparent" class="me-2" :title="$t('favourite')" @click="toggleFavourite">
               <Icon :icon="isFavourite ? 'heart-fill' : 'heart'" />
             </b-button>
           </div>
@@ -51,10 +51,10 @@
     <template v-if="item.topTracks.length > 0">
       <div class="d-flex justify-content-between mt-5 mb-2">
         <h3 class="my-0">
-          Top tracks
+          {{ $t('topTracks') }}
         </h3>
         <router-link :to="{name: 'artist-tracks', params: { id }}">
-          View all
+          {{ $t('viewAll') }}
         </router-link>
       </div>
       <TrackList :tracks="item.topTracks" no-artist />
@@ -68,7 +68,7 @@
         <template #tile-heading="{ item: album, index }">
           <div class="album-timeline-date">
             <h4 v-if="index === 0 || releaseYear(album) !== releaseYear(albums[index - 1])">
-              {{ releaseYear(album) || 'Unknown year' }}
+              {{ releaseYear(album) || $t('unknownYear') }}
             </h4>
           </div>
         </template>
@@ -77,7 +77,7 @@
 
     <template v-if="item.similarArtist.length > 0">
       <h3 class="mt-5">
-        Similar artists
+        {{ $t('similarArtists') }}
       </h3>
       <ArtistList :items="item.similarArtist" />
     </template>
@@ -157,10 +157,10 @@
       },
       formatReleaseType(value: string) {
         switch (value.toUpperCase()) {
-        case 'ALBUM': return 'Albums'
-        case 'EP': return 'EPs'
-        case 'SINGLE': return 'Singles'
-        case 'COMPILATION': return 'Compilations'
+        case 'ALBUM': return this.$t('albums')
+        case 'EP': return this.$t('eps')
+        case 'SINGLE': return this.$t('singles')
+        case 'COMPILATION': return this.$t('compilations')
         default: return value
         }
       },

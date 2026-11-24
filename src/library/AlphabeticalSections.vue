@@ -6,7 +6,7 @@
         :key="letter"
         type="button"
         :disabled="!hasMore && !groups.has(letter)"
-        :aria-label="`Jump to ${letter}`"
+        :aria-label="$t('jumpToLetter', { letter })"
         @click="jumpToLetter(letter)"
       >
         {{ letter }}

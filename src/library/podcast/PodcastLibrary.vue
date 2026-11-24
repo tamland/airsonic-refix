@@ -1,21 +1,21 @@
 <template>
   <div>
-    <PageBanner class="podcast-banner" title="Podcasts" eyebrow="PODCAST LIBRARY">
+    <PageBanner class="podcast-banner" :title="$t('podcasts')" :eyebrow="$t('podcastLibrary')">
       <div class="podcast-banner-controls">
         <ul class="nav-underlined mb-0">
           <li>
             <router-link :to="{ name: 'podcasts', params: { sort: 'a-z' } }">
-              A-Z
+              {{ $t('aZ') }}
             </router-link>
           </li>
           <li>
             <router-link :to="{ name: 'podcasts', params: { sort: 'recently-updated' } }">
-              Recently updated
+              {{ $t('recentlyUpdated') }}
             </router-link>
           </li>
         </ul>
         <div class="podcast-banner-actions">
-          <b-button variant="transparent" class="me-2" title="Add podcast" @click="showAddModal = true">
+          <b-button variant="transparent" class="me-2" :title="$t('addPodcast')" @click="showAddModal = true">
             <Icon icon="plus" />
           </b-button>
           <b-button icon="refresh" variant="transparent" @click="refresh()">
@@ -33,11 +33,11 @@
               :to="{name: 'podcast', params: { id: item.id } }"
               :title="item.name">
           <template #text>
-            <strong>{{ item.trackCount }}</strong> episodes
+            {{ $tc('episodeCount', item.trackCount) }}
           </template>
         </Tile>
       </Tiles>
-      <EmptyIndicator v-else-if="unsupported" label="Not supported" />
+      <EmptyIndicator v-else-if="unsupported" :label="$t('notSupported')" />
       <EmptyIndicator v-else />
     </ContentLoader>
 

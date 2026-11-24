@@ -2,10 +2,11 @@
   <div class="toast-container position-fixed top-0 end-0 p-3">
     <div class="toast" :class="{show: error != null}">
       <div class="toast-header ">
-        <strong class="me-auto">Error</strong>
+        <strong class="me-auto">{{ $t('error') }}</strong>
         <button
           type="button"
           class="btn btn-link text-danger-emphasis p-0"
+          :aria-label="$t('close')"
           @click="clearError">
           <Icon icon="x" />
         </button>

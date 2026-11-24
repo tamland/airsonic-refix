@@ -1,6 +1,6 @@
 <template>
   <div v-if="album">
-    <PageBanner class="artwork-banner" :title="album.name" eyebrow="ALBUM">
+    <PageBanner class="artwork-banner" :title="album.name" :eyebrow="$t('album')">
       <div class="artwork-banner-content">
         <div v-if="album.image" class="artwork-banner-artwork">
           <img :src="album.image" :alt="album.name">
@@ -26,12 +26,12 @@
             >
               {{ genre }}
             </router-link>
-            <span v-if="album.year" class="artwork-banner-pill">Release year {{ album.year }}</span>
-            <span v-if="dateAdded" class="artwork-banner-pill">Added to library {{ dateAdded }}</span>
-            <span v-if="albumDuration" class="artwork-banner-pill">Length {{ albumDuration }}</span>
+            <span v-if="album.year" class="artwork-banner-pill">{{ $t('releaseYear', { value: String(album.year) }) }}</span>
+            <span v-if="dateAdded" class="artwork-banner-pill">{{ $t('addedToLibrary', { value: dateAdded }) }}</span>
+            <span v-if="albumDuration" class="artwork-banner-pill">{{ $t('length', { value: albumDuration }) }}</span>
             <span v-for="format in audioFormats" :key="format.suffix" class="artwork-banner-pill">
               <Icon :icon="format.icon" />
-              <span>{{ format.suffix.toUpperCase() }}<template v-if="format.bitrate"> · {{ format.bitrate }} kbps</template></span>
+              <span>{{ format.suffix.toUpperCase() }}<template v-if="format.bitrate"> · {{ $t('bitrate', { bitrate: format.bitrate }) }}</template></span>
             </span>
           </div>
 
@@ -50,20 +50,20 @@
 
           <div class="banner-actions text-nowrap">
             <b-button variant="primary" class="me-2" @click="playNow">
-              <Icon icon="play" /> Play
+              <Icon icon="play" /> {{ $t('play') }}
             </b-button>
-            <b-button variant="transparent" class="me-2" title="Shuffle" @click="shuffleNow">
+            <b-button variant="transparent" class="me-2" :title="$t('shuffle')" @click="shuffleNow">
               <Icon icon="shuffle" />
             </b-button>
-            <b-button variant="transparent" class="me-2" title="Favourite" @click="toggleFavourite">
+            <b-button variant="transparent" class="me-2" :title="$t('favourite')" @click="toggleFavourite">
               <Icon :icon="isFavourite ? 'heart-fill' : 'heart'" />
             </b-button>
             <OverflowMenu variant="transparent">
               <DropdownItem icon="plus" @click="setNextInQueue">
-                Play next
+                {{ $t('playNext') }}
               </DropdownItem>
               <DropdownItem icon="plus" @click="addToQueue">
-                Add to queue
+                {{ $t('addToQueue') }}
               </DropdownItem>
             </OverflowMenu>
           </div>
@@ -77,12 +77,16 @@
     </div>
   </div>
   <div v-else-if="loadFailed" class="py-3">
-    <p role="alert">Could not load this album.</p>
-    <b-button variant="primary" @click="loadAlbum">Retry</b-button>
+    <p role="alert">
+      {{ $t('couldNotLoadThisAlbum') }}
+    </p>
+    <b-button variant="primary" @click="loadAlbum">
+      {{ $t('retry') }}
+    </b-button>
   </div>
   <div v-else class="d-flex justify-content-center py-3" role="status">
     <span class="spinner-border" aria-hidden="true" />
-    <span class="visually-hidden">Loading album</span>
+    <span class="visually-hidden">{{ $t('loadingAlbum') }}</span>
   </div>
 </template>
 <script lang="ts">

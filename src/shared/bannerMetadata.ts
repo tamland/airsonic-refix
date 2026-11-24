@@ -1,3 +1,5 @@
+import { locale } from '@/shared/i18n'
+
 const audioFormatIcons = new Map([
   ['mp3', 'filetype-mp3'],
   ['opus', 'headphones'],
@@ -15,5 +17,5 @@ export function audioFormatIcon(suffix: string) {
 export function formatAddedDate(value?: string) {
   if (!value) return ''
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { dateStyle: 'medium' })
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(locale.value, { dateStyle: 'medium' })
 }

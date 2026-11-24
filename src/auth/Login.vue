@@ -11,29 +11,30 @@
               <Logo class="mx-auto" />
             </div>
             <div v-if="!config.serverUrl" class="mb-3">
-              <label class="form-label">Server</label>
+              <label class="form-label">{{ $t('server') }}</label>
               <input v-model="server" name="server" type="text"
                      class="form-control" :class="{'is-invalid': hasError}">
             </div>
             <div class="mb-3">
-              <label class="form-label">Username</label>
+              <label class="form-label">{{ $t('username') }}</label>
               <input v-model="username" name="username" type="text"
                      class="form-control" :class="{'is-invalid': hasError}">
             </div>
             <div class="mb-3">
-              <label class="form-label">Password</label>
+              <label class="form-label">{{ $t('password') }}</label>
               <input v-model="password" name="password" type="password"
                      class="form-control" :class="{'is-invalid': hasError}">
             </div>
             <div v-if="error != null" class="alert alert-danger">
-              Could not log in. ({{ error.message }})
+              {{ $t('loginFailed', { detail: error.message }) }}
             </div>
             <button class="btn btn-primary w-100" @click="login">
-              <span v-show="busy" class="spinner-border spinner-border-sm" /> Log in
+              <span v-show="busy" class="spinner-border spinner-border-sm" /> {{ $t('logIn') }}
             </button>
           </form>
         </div>
       </fieldset>
+      <LanguageSelect class="px-3 pb-3" />
     </div>
   </div>
 </template>
@@ -41,12 +42,14 @@
   import { defineComponent } from 'vue'
   import { config } from '@/shared/config'
   import Logo from '@/app/Logo.vue'
+  import LanguageSelect from '@/shared/components/LanguageSelect.vue'
   import { useMainStore } from '@/shared/store'
   import { useAuth } from '@/auth/service'
 
   export default defineComponent({
     components: {
       Logo,
+      LanguageSelect,
     },
     props: {
       returnTo: { type: String, required: true },

@@ -1,13 +1,13 @@
 <template>
   <div class="discover-home">
     <ContentLoader :loading="loading">
-      <PageBanner :title="greeting" eyebrow="WHERE WORDS FAIL, MUSIC SPEAKS" large />
+      <PageBanner :title="greeting" :eyebrow="$t('whereWordsFailMusicSpeaks')" large />
 
       <section v-if="result['recently-added'].length" class="home-section">
         <div class="section-heading">
-          <h2>Newest Albums</h2>
+          <h2>{{ $t('newestAlbums') }}</h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'recently-added'}}">
-            See all <Icon icon="chevron-right" />
+            {{ $t('seeAll') }} <Icon icon="chevron-right" />
           </router-link>
         </div>
         <AlbumList :items="result['recently-added']" carousel position-key="newest" />
@@ -15,9 +15,11 @@
 
       <section v-if="result['recently-played'].length" class="home-section">
         <div class="section-heading">
-          <h2>Recently Played</h2>
+          <h2 class="section-title-capitalized">
+            {{ $t('recentlyPlayed') }}
+          </h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'recently-played'}}">
-            See all <Icon icon="chevron-right" />
+            {{ $t('seeAll') }} <Icon icon="chevron-right" />
           </router-link>
         </div>
         <AlbumList :items="result['recently-played']" carousel position-key="recently-played" />
@@ -25,9 +27,11 @@
 
       <section v-if="result['most-played'].length" class="home-section">
         <div class="section-heading">
-          <h2>Most Played</h2>
+          <h2 class="section-title-capitalized">
+            {{ $t('mostPlayed') }}
+          </h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'most-played'}}">
-            See all <Icon icon="chevron-right" />
+            {{ $t('seeAll') }} <Icon icon="chevron-right" />
           </router-link>
         </div>
         <AlbumList :items="result['most-played']" carousel position-key="most-played" />
@@ -35,7 +39,7 @@
 
       <section v-if="result.genres.length" class="home-section genre-section">
         <div class="section-heading">
-          <h2>Browse by genre</h2>
+          <h2>{{ $t('browseByGenre') }}</h2>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <router-link
@@ -51,9 +55,9 @@
 
       <section v-if="result.random.length" class="home-section">
         <div class="section-heading">
-          <h2>Random Albums</h2>
+          <h2>{{ $t('randomAlbums') }}</h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'random'}}">
-            See all <Icon icon="chevron-right" />
+            {{ $t('seeAll') }} <Icon icon="chevron-right" />
           </router-link>
         </div>
         <AlbumList :items="result.random" carousel position-key="random" />
@@ -91,10 +95,10 @@
       },
       greeting(): string {
         const hour = new Date().getHours()
-        if (hour >= 5 && hour < 12) return 'Good morning'
-        if (hour >= 12 && hour < 17) return 'Good afternoon'
-        if (hour >= 17 && hour < 22) return 'Good evening'
-        return 'Welcome back'
+        if (hour >= 5 && hour < 12) return this.$t('goodMorning')
+        if (hour >= 12 && hour < 17) return this.$t('goodAfternoon')
+        if (hour >= 17 && hour < 22) return this.$t('goodEvening')
+        return this.$t('welcomeBack')
       }
     },
     created() {
@@ -113,6 +117,7 @@
   .home-section { margin: 0 0 26px; }
   .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
   .section-heading h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; margin: 0; color: #f5f6ff; }
+  .section-title-capitalized:lang(en) { text-transform: capitalize; }
   .discover-home a.nav-pill-neutral { display: inline-flex; align-items: center; gap: .35rem; }
   .section-heading > a { white-space: nowrap; }
   @media (max-width: 767px) {

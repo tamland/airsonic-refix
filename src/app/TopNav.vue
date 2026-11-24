@@ -2,12 +2,12 @@
   <div class="d-flex align-items-center mb-2">
     <SearchForm class="top-nav-search flex-grow-1 flex-md-grow-0 me-2" />
 
-    <button class="btn navbar-toggler text-white d-md-none me-2" @click="store.showMenu">
+    <button :aria-label="$t('openMenu')" class="btn navbar-toggler text-white d-md-none me-2" @click="store.showMenu">
       <Icon icon="nav" />
     </button>
 
     <div class="d-none d-md-block ms-auto">
-      <span v-if="isScanning" class="spinner-border me-2" title="Scanning…" />
+      <span v-if="isScanning" class="spinner-border me-2" :title="$t('scanning')" />
     </div>
 
     <template v-if="store.username">
@@ -20,26 +20,27 @@
         <div class="px-3 py-1">
           {{ store.username }}
         </div>
+        <li><LanguageSelect class="px-3 py-2" /></li>
         <button class="dropdown-item d-flex align-items-center justify-content-between" @click.stop="showColourOptions = !showColourOptions">
-          <span>Colours</span>
+          <span>{{ $t('colours') }}</span>
           <Icon :icon="showColourOptions ? 'chevron-right' : 'chevron-right'" :class="{'colour-menu-open': showColourOptions}" />
         </button>
         <div v-if="showColourOptions" class="colour-options px-3 py-2">
           <div class="colour-picker-row">
-            <label for="accent-colour">Accent colour</label>
-            <input id="accent-colour" v-model="accentColor" type="color" aria-label="Choose interface accent colour" @input="applyAccentColor">
+            <label for="accent-colour">{{ $t('accentColour') }}</label>
+            <input id="accent-colour" v-model="accentColor" type="color" :aria-label="$t('chooseInterfaceAccentColour')" @input="applyAccentColor">
           </div>
           <div class="colour-picker-row">
-            <label for="background-colour">Background colour</label>
-            <input id="background-colour" v-model="backgroundColor" type="color" aria-label="Choose interface background colour" @input="applyBackgroundColor">
+            <label for="background-colour">{{ $t('backgroundColour') }}</label>
+            <input id="background-colour" v-model="backgroundColor" type="color" :aria-label="$t('chooseInterfaceBackgroundColour')" @input="applyBackgroundColor">
           </div>
           <label class="artwork-tint-option">
             <input v-model="tintAlbumArt" type="checkbox" @change="applyArtworkTint">
-            <span>Tint album art with accent colour</span>
+            <span>{{ $t('tintAlbumArtWithAccentColour') }}</span>
           </label>
           <div v-if="tintAlbumArt" class="artwork-tint-control">
             <div class="d-flex align-items-center justify-content-between">
-              <label for="artwork-tint-amount">Tint amount</label>
+              <label for="artwork-tint-amount">{{ $t('tintAmount') }}</label>
               <output>{{ tintAmount }}%</output>
             </div>
             <input
@@ -55,22 +56,22 @@
             >
           </div>
           <button class="colour-reset" type="button" @click.stop="resetColours">
-            Reset colours
+            {{ $t('resetColours') }}
           </button>
         </div>
         <hr class="dropdown-divider">
         <DropdownItem :href="store.server" target="_blank" rel="noopener noreferrer">
-          Server <Icon icon="link" />
+          {{ $t('server') }} <Icon icon="link" />
         </DropdownItem>
         <DropdownItem @click="scan">
-          Scan media folders
+          {{ $t('scanMediaFolders') }}
         </DropdownItem>
         <DropdownItem @click="showAboutModal = true">
-          About
+          {{ $t('about') }}
         </DropdownItem>
         <hr class="dropdown-divider">
         <DropdownItem @click="logout">
-          Log out
+          {{ $t('logOut') }}
         </DropdownItem>
       </Dropdown>
     </template>
@@ -80,6 +81,7 @@
 <script lang="ts">
   import { defineComponent } from 'vue'
   import About from './About.vue'
+  import LanguageSelect from '@/shared/components/LanguageSelect.vue'
   import SearchForm from '@/library/search/SearchForm.vue'
   import { useMainStore } from '@/shared/store'
   import { useAuth } from '@/auth/service'
@@ -88,6 +90,7 @@
   export default defineComponent({
     components: {
       About,
+      LanguageSelect,
       SearchForm,
     },
     setup() {

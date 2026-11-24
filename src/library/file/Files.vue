@@ -1,14 +1,14 @@
 <template>
   <div>
-    <PageBanner title="Files" />
+    <PageBanner :title="$t('files')" />
     <div class="directory-browser">
-      <nav class="directory-folders border rounded p-2" aria-label="Folders">
+      <nav class="directory-folders border rounded p-2" :aria-label="$t('folders')">
         <h2 class="h6 px-2 pt-2">
           <RouterLink v-if="path" :to="folderLocation('')">
-            Folders
+            {{ $t('folders') }}
           </RouterLink>
           <template v-else>
-            Folders
+            {{ $t('folders') }}
           </template>
         </h2>
         <ul class="nav nav-pills flex-column">
@@ -25,15 +25,15 @@
           </li>
         </ul>
         <button v-if="failedAncestor !== undefined" class="btn btn-link btn-sm" @click="loadDirectory(failedAncestor)">
-          Retry loading folders
+          {{ $t('retryLoadingFolders') }}
         </button>
       </nav>
 
-      <section class="directory-content" :aria-label="directoryName || 'Folder contents'">
+      <section class="directory-content" :aria-label="directoryName || $t('folderContents')">
         <div v-if="directories[path]?.failed" role="alert">
-          Could not load this directory.
+          {{ $t('couldNotLoadThisDirectory') }}
           <button class="btn btn-link btn-sm" @click="loadDirectory(path)">
-            Retry
+            {{ $t('retry') }}
           </button>
         </div>
         <ContentLoader v-else :loading="!item">
@@ -61,7 +61,7 @@
               </tbody>
             </BaseTable>
             <p v-if="!item.directories.length && !item.tracks.length" class="text-body-secondary">
-              This directory is empty.
+              {{ $t('thisDirectoryIsEmpty') }}
             </p>
           </template>
         </ContentLoader>

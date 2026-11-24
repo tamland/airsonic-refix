@@ -57,6 +57,13 @@ You can now access the application at http://localhost:8080/
 
 Environment variables:
 - `SERVER_URL` (Optional): The backend server URL. When set the server input on the login page will not be displayed.
+- `LOCALE` (optional) sets the default UI language. Use a supported locale code such as `nl`, `pt-PT`, `zh-Hans` (Simplified Chinese), or `zh-Hant` (Traditional Chinese). A saved language choice takes precedence. An unset or unsupported value falls back to the browser's preferences, then English.
+
+For example, start the container with Dutch as the default language.
+
+```sh
+docker run -d -p 8080:80 -e LOCALE=nl tamland/airsonic-refix:latest
+```
 
 
 ### Pre-built bundle
@@ -85,7 +92,16 @@ $ pnpm install
 $ pnpm dev
 ```
 
+### Translations
+
+Choose a language on the login screen or in the account menu. Without a saved choice or a configured deployment locale, the app uses the first supported language in the browser's preferences and falls back to English.
+
+The language menu includes all 24 official EU languages and both Simplified and Traditional Chinese. Each catalog covers the full interface.
+
+To add a language, copy [the English catalog](src/shared/locales/en.json) into a new locale file and register it in [the locale setup](src/shared/i18n.ts). Keep the message keys and named placeholders, such as `{count}`. Plural messages use the categories from `Intl.PluralRules` and require an `other` form. Missing messages fall back to English.
+
 ## OpenSubsonic support
+
 
 - HTTP form POST extension
 - Multiple artists/genres

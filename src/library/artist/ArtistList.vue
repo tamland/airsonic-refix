@@ -9,14 +9,14 @@
       tint-artwork
     >
       <template #text>
-        <strong>{{ item.albumCount }}</strong> albums
+        {{ $tc('albumCount', item.albumCount) }}
       </template>
       <template #context-menu>
         <DropdownItem
           :icon="favourites[item.id] ? 'heart-fill' : 'heart'"
           @click="toggleFavourite(item.id)"
         >
-          Favourite
+          {{ $t('favourite') }}
         </DropdownItem>
       </template>
     </Tile>

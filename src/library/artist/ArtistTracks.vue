@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageBanner title="Artist Tracks" eyebrow="ARTIST" />
+    <PageBanner :title="$t('artistTracks')" :eyebrow="$t('artist')" />
     <TrackList v-if="items.length > 0" :tracks="items" />
     <InfiniteLoader :loading="loading" :has-more="hasMore" @load-more="loadMore" />
   </div>

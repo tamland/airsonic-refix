@@ -1,6 +1,9 @@
 <template>
   <BModal
     :model-value="modalVisible"
+    :ok-title="$t('ok')"
+    :cancel-title="$t('cancel')"
+    :header-close-label="$t('close')"
     v-bind="$attrs"
     centered
     ok-only
@@ -17,7 +20,6 @@
     </template>
     <template #header-close>
       <Icon icon="x" />
-      <span class="visually-hidden">Close</span>
     </template>
     <slot />
   </BModal>

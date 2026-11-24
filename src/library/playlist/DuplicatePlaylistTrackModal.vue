@@ -2,17 +2,17 @@
   <b-modal
     v-if="addition"
     v-model="visible"
-    title="Duplicate tracks"
+    :title="$t('duplicateTracks')"
     :ok-only="false"
-    ok-title="Add anyway"
+    :ok-title="$t('addAnyway')"
     @ok="confirm"
     @hidden="next"
   >
     <p v-if="addition.trackIds.length === 1">
-      This track is already in “{{ addition.playlistName }}”. Add it again?
+      {{ $t('duplicateTrack', { playlist: addition.playlistName }) }}
     </p>
     <p v-else>
-      Adding these tracks to “{{ addition.playlistName }}” would create duplicates. Add all tracks anyway?
+      {{ $t('duplicateTracksPrompt', { playlist: addition.playlistName }) }}
     </p>
   </b-modal>
 </template>

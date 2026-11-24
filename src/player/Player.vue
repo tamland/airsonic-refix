@@ -8,7 +8,7 @@
           class="artwork-link"
         >
           <img v-if="track && track.image" class="track-artwork" :src="track.image" :alt="track.album || track.title">
-          <img v-else class="track-artwork" src="@/shared/assets/fallback.svg" alt="Album artwork">
+          <img v-else class="track-artwork" src="@/shared/assets/fallback.svg" :alt="$t('albumArtwork')">
         </component>
         <div class="track-copy">
           <template v-if="track">
@@ -28,10 +28,10 @@
           </template>
           <template v-else>
             <div class="track-title text-truncate">
-              Nothing playing
+              {{ $t('nothingPlaying') }}
             </div>
             <div class="track-artist text-truncate">
-              Choose a track to start listening
+              {{ $t('chooseATrackToStartListening') }}
             </div>
           </template>
         </div>
@@ -44,19 +44,19 @@
           <span class="time-label">{{ durationLabel }}</span>
         </div>
         <div class="transport-controls">
-          <b-button title="Shuffle" variant="transparent" :disabled="!track?.url" :class="{ 'control-active': shuffleActive }" @click="toggleShuffle">
+          <b-button :title="$t('shuffle')" variant="transparent" :disabled="!track?.url" :class="{ 'control-active': shuffleActive }" @click="toggleShuffle">
             <Icon icon="shuffle" />
           </b-button>
-          <b-button title="Previous" variant="transparent" :disabled="!track?.url" @click="previous">
+          <b-button :title="$t('previous')" variant="transparent" :disabled="!track?.url" @click="previous">
             <Icon icon="skip-start" />
           </b-button>
-          <b-button :title="isPlaying ? 'Pause' : 'Play'" aria-keyshortcuts="Space" variant="transparent" class="btn-play" @click="playPause">
+          <b-button :title="isPlaying ? $t('pause') : $t('play')" aria-keyshortcuts="Space" variant="transparent" class="btn-play" @click="playPause">
             <Icon :icon="isPlaying ? 'pause' : 'play'" />
           </b-button>
-          <b-button title="Next" variant="transparent" :disabled="!track?.url" @click="next">
+          <b-button :title="$t('next')" variant="transparent" :disabled="!track?.url" @click="next">
             <Icon icon="skip-end" />
           </b-button>
-          <b-button title="Repeat" variant="transparent" :disabled="!track?.url" :class="{ 'control-active': repeatActive }" @click="toggleRepeat">
+          <b-button :title="$t('repeat')" variant="transparent" :disabled="!track?.url" :class="{ 'control-active': repeatActive }" @click="toggleRepeat">
             <Icon icon="repeat" />
           </b-button>
         </div>
@@ -65,8 +65,8 @@
       <div class="player-extras">
         <b-button
           v-if="track?.url"
-          :title="isFavourite ? 'Remove from favourites' : 'Add to favourites'"
-          :aria-label="isFavourite ? 'Remove from favourites' : 'Add to favourites'"
+          :title="isFavourite ? $t('removeFromFavourites') : $t('addToFavourites')"
+          :aria-label="isFavourite ? $t('removeFromFavourites') : $t('addToFavourites')"
           variant="transparent"
           class="favourite-button"
           :class="{ 'is-favourite': isFavourite }"
@@ -79,8 +79,8 @@
           <button
             class="volume-mute-button"
             type="button"
-            :title="isMuted ? 'Unmute' : 'Mute'"
-            :aria-label="isMuted ? 'Unmute' : 'Mute'"
+            :title="isMuted ? $t('unmute') : $t('mute')"
+            :aria-label="isMuted ? $t('unmute') : $t('mute')"
             @click="toggleMute"
           >
             <Icon class="volume-icon" :icon="isMuted ? 'mute' : 'volume'" />
@@ -93,11 +93,11 @@
             step="0.01"
             :value="volume"
             :style="{ '--volume-level': `${volume * 100}%` }"
-            aria-label="Volume"
+            :aria-label="$t('volume')"
             @input="setVolumeInput"
           >
         </div>
-        <router-link :to="{ name: 'queue' }" class="btn btn-transparent queue-button" title="Queue">
+        <router-link :to="{ name: 'queue' }" class="btn btn-transparent queue-button" :title="$t('queue')">
           <Icon icon="list" />
         </router-link>
       </div>
@@ -178,7 +178,7 @@
         return [
           this.streamTitle || this.track?.title,
           formatArtists(this.track?.artists || []) || this.track?.album,
-          'Airsonic (refix)'
+          this.$t('appName')
         ].filter(x => !!x).join(' • ')
       }
     },

@@ -3,7 +3,7 @@
     type="button" class="nav-pill library-view-toggle" role="switch"
     :aria-checked="listView" @click="listView = !listView"
   >
-    List view
+    {{ $t('listView') }}
     <span class="switch-track" aria-hidden="true" />
   </button>
 </template>

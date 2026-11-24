@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageBanner class="album-library-banner" :title="sort === 'random' ? 'Random Albums' : 'Albums'" eyebrow="ALBUM LIBRARY">
+    <PageBanner class="album-library-banner" :title="sort === 'random' ? $t('randomAlbums') : $t('albums')" :eyebrow="$t('albumLibrary')">
       <div class="album-library-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li v-for="{ value, text } in options" :key="value">
@@ -38,11 +38,11 @@
     computed: {
       options() {
         return [
-          { text: 'A-Z', value: 'a-z' },
-          { text: 'Recently added', value: 'recently-added' },
-          { text: 'Recently played', value: 'recently-played' },
-          { text: 'Most played', value: 'most-played' },
-          { text: 'Random', value: 'random' },
+          { text: this.$t('aZ'), value: 'a-z' },
+          { text: this.$t('recentlyAdded'), value: 'recently-added' },
+          { text: this.$t('recentlyPlayed'), value: 'recently-played' },
+          { text: this.$t('mostPlayed'), value: 'most-played' },
+          { text: this.$t('random'), value: 'random' },
         ]
       }
     },

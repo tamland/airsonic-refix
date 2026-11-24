@@ -41,19 +41,19 @@
             </template>
             <template #context-menu>
               <DropdownItem icon="play" @click="playNow(item.id)">
-                Play
+                {{ $t('play') }}
               </DropdownItem>
               <DropdownItem icon="plus" @click="playNext(item.id)">
-                Play next
+                {{ $t('playNext') }}
               </DropdownItem>
               <DropdownItem icon="plus" @click="playLater(item.id)">
-                Add to queue
+                {{ $t('addToQueue') }}
               </DropdownItem>
               <DropdownItem
                 :icon="favourites[item.id] ? 'heart-fill' : 'heart'"
                 @click="toggleFavourite(item.id)"
               >
-                Favourite
+                {{ $t('favourite') }}
               </DropdownItem>
             </template>
           </Tile>
@@ -64,7 +64,7 @@
       v-if="carousel && canScrollBack"
       class="nav-pill-neutral album-carousel-arrow album-carousel-back"
       type="button"
-      aria-label="Previous albums"
+      :aria-label="$t('previousAlbums')"
       @click="scrollCarousel(-1)"
     >
       <Icon icon="chevron-right" />
@@ -73,7 +73,7 @@
       v-if="carousel && canScrollForward"
       class="nav-pill-neutral album-carousel-arrow album-carousel-forward"
       type="button"
-      aria-label="More albums"
+      :aria-label="$t('moreAlbums')"
       @click="scrollCarousel(1)"
     >
       <Icon icon="chevron-right" />

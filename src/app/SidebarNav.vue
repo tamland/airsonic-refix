@@ -9,44 +9,44 @@
 
     <div class="sidebar-primary-nav">
       <router-link class="nav-link" :to="{name: 'home'}" exact>
-        <Icon icon="home" /> Home
+        <Icon icon="home" /> {{ $t('home') }}
       </router-link>
       <router-link class="nav-link" :to="{name: 'queue'}">
-        <Icon icon="song" /> Playing
+        <Icon icon="song" /> {{ $t('playing') }}
       </router-link>
     </div>
 
     <div class="sidebar-library-nav">
       <router-link class="nav-link" :to="{name: 'albums-default'}">
-        <Icon icon="album" /> Albums
+        <Icon icon="album" /> {{ $t('albums') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'artists-default'}">
-        <Icon icon="artist" /> Artists
+        <Icon icon="artist" /> {{ $t('artists') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'genres-default'}">
-        <Icon icon="stack" /> Genres
+        <Icon icon="stack" /> {{ $t('genres') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'playlists-default'}">
-        <Icon icon="playlist" /> Playlists
+        <Icon icon="playlist" /> {{ $t('playlists') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'favourites'}">
-        <Icon icon="heart" /> Favourites
+        <Icon icon="heart" /> {{ $t('favourites') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'radio'}">
-        <Icon icon="radio" /> Radio
+        <Icon icon="radio" /> {{ $t('radio') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'podcasts-default'}">
-        <Icon icon="podcast" /> Podcasts
+        <Icon icon="podcast" /> {{ $t('podcasts') }}
       </router-link>
 
       <router-link class="nav-link" :to="{name: 'files'}">
-        <Icon icon="files" /> Files
+        <Icon icon="files" /> {{ $t('files') }}
       </router-link>
 
       <PlaylistNav />

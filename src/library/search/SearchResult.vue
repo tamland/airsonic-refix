@@ -1,9 +1,9 @@
 <template>
   <div>
-    <PageBanner :title="query" eyebrow="SEARCH RESULTS" />
+    <PageBanner :title="query" :eyebrow="$t('searchResults')" />
     <div v-if="result.albums.length > 0" class="mb-5">
       <h3 v-if="!type">
-        Albums
+        {{ $t('albums') }}
         <router-link v-if="!type" :to="{params: {type: 'album'}, query: $route.query}" class="text-muted">
           <Icon icon="chevron-right" />
         </router-link>
@@ -13,7 +13,7 @@
 
     <div v-if="result.artists.length > 0" class="mb-5">
       <h3 v-if="!type">
-        Artists
+        {{ $t('artists') }}
         <router-link v-if="!type" :to="{params: {type: 'artist'}, query: $route.query}" class="text-muted">
           <Icon icon="chevron-right" />
         </router-link>
@@ -23,7 +23,7 @@
 
     <div v-if="result.tracks.length > 0">
       <h3 v-if="!type">
-        Tracks
+        {{ $t('tracks') }}
         <router-link :to="{params: {type: 'track'}, query: $route.query}" class="text-muted">
           <Icon icon="chevron-right" />
         </router-link>
@@ -31,7 +31,7 @@
       <TrackList :tracks="result.tracks" />
     </div>
 
-    <EmptyIndicator v-if="!loading && !hasResult && !hasMore" label="No results" />
+    <EmptyIndicator v-if="!loading && !hasResult && !hasMore" :label="$t('noResults')" />
 
     <InfiniteLoader :loading="loading" :has-more="hasMore" @load-more="loadMore" />
   </div>

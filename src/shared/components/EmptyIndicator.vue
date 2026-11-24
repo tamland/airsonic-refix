@@ -3,7 +3,7 @@
     <Icon :icon="icon" class="empty-icon" />
     <div class="mt-4 text-muted">
       <slot>
-        {{ label || 'Empty' }}
+        {{ label || $t('empty') }}
       </slot>
     </div>
   </div>
@@ -14,7 +14,7 @@
   export default defineComponent({
     props: {
       icon: { type: String, default: 'stack' },
-      label: { type: String, default: 'Empty' },
+      label: { type: String, default: '' },
     },
   })
 </script>

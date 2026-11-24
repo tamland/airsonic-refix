@@ -2,8 +2,8 @@
   <ContentLoader v-slot :loading="playlist == null">
     <PageBanner
       class="artwork-banner"
-      :title="playlist.name"
-      :eyebrow="id === 'random' ? 'RANDOM PLAYLIST' : 'PLAYLIST'"
+      :title="id === 'random' ? $t('random') : playlist.name"
+      :eyebrow="id === 'random' ? $t('randomPlaylist') : $t('playlist')"
     >
       <div class="artwork-banner-content">
         <div v-if="bannerImage" class="artwork-banner-artwork">
@@ -12,9 +12,9 @@
         </div>
         <div class="artwork-banner-details artwork-banner-details-bottom">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="artwork-banner-pill">{{ playlist.trackCount }} tracks</span>
+            <span class="artwork-banner-pill">{{ $tc('trackCount', playlist.trackCount) }}</span>
             <span class="artwork-banner-pill">{{ formatDuration(playlist.duration) }}</span>
-            <span v-if="playlist.isPublic" class="artwork-banner-pill">Public</span>
+            <span v-if="playlist.isPublic" class="artwork-banner-pill">{{ $t('public') }}</span>
           </div>
           <div v-if="id === 'random' && playlist.tracks[0]" class="mt-2">
             {{ playlist.tracks[0].title }}
@@ -27,27 +27,27 @@
           </OverflowFade>
           <div class="banner-actions text-nowrap">
             <b-button variant="primary" :disabled="playlist.tracks.length === 0" class="me-2" @click.stop="playOrPause">
-              <Icon :icon="isCurrentPlaylistPlaying ? 'pause' : 'play'" /> {{ isCurrentPlaylistPlaying ? 'Pause' : 'Play' }}
+              <Icon :icon="isCurrentPlaylistPlaying ? 'pause' : 'play'" /> {{ isCurrentPlaylistPlaying ? $t('pause') : $t('play') }}
             </b-button>
-            <b-button variant="transparent" class="me-2" :disabled="playlist.tracks.length === 0" title="Shuffle" @click="shuffleNow">
+            <b-button variant="transparent" class="me-2" :disabled="playlist.tracks.length === 0" :title="$t('shuffle')" @click="shuffleNow">
               <Icon icon="shuffle" />
             </b-button>
             <b-button
               v-if="id === 'random' && playlist.tracks[0]"
               variant="transparent"
               :disabled="playlist.tracks[0].isStream"
-              :title="isRandomTrackFavourite ? 'Remove from favourites' : 'Add to favourites'"
+              :title="isRandomTrackFavourite ? $t('removeFromFavourites') : $t('addToFavourites')"
               @click="toggleRandomTrackFavourite"
             >
               <Icon :icon="isRandomTrackFavourite ? 'heart-fill' : 'heart'" />
             </b-button>
             <OverflowMenu v-if="id !== 'random'" variant="transparent" class="ms-auto">
               <DropdownItem icon="edit" :disabled="playlist.isReadOnly" @click="showEditModal = true">
-                Edit
+                {{ $t('edit') }}
               </DropdownItem>
               <hr class="dropdown-divider">
               <DropdownItem icon="x" variant="danger" :disabled="playlist.isReadOnly" @click="deletePlaylist()">
-                Delete
+                {{ $t('delete') }}
               </DropdownItem>
             </OverflowMenu>
           </div>
@@ -58,26 +58,26 @@
       <template #context-menu="{index}">
         <hr class="dropdown-divider">
         <DropdownItem icon="x" variant="danger" :disabled="playlist.isReadOnly" @click="removeTrack(index)">
-          Remove
+          {{ $t('remove') }}
         </DropdownItem>
       </template>
     </TrackList>
-    <EmptyIndicator v-else icon="playlist" label="This playlist is empty" />
+    <EmptyIndicator v-else icon="playlist" :label="$t('thisPlaylistIsEmpty')" />
     <EditModal v-model:visible="showEditModal" :item="playlist" @confirm="updatePlaylist">
       <template #title>
-        Edit Playlist
+        {{ $t('editPlaylist') }}
       </template>
       <template #default="{ item }">
         <div class="mb-3">
-          <label class="form-label">Name</label>
+          <label class="form-label">{{ $t('name') }}</label>
           <input v-model="item.name" class="form-control" type="text">
         </div>
         <div class="mb-3">
-          <label class="form-label">Comment</label>
+          <label class="form-label">{{ $t('comment') }}</label>
           <textarea v-model="item.comment" class="form-control" />
         </div>
         <div class="mb-3">
-          <label class="form-label">Public</label>
+          <label class="form-label">{{ $t('public') }}</label>
           <SwitchInput v-model="item.isPublic" />
         </div>
       </template>

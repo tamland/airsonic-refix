@@ -1,11 +1,11 @@
 <template>
   <div class="mw-100">
     <small class="sidebar-heading text-muted">
-      Playlists
+      {{ $t('playlists') }}
     </small>
 
     <router-link class="nav-link" :to="{name: 'playlist', params: { id: 'random' }}">
-      <Icon icon="playlist" class="me-2" /> Random
+      <Icon icon="playlist" class="me-2" /> {{ $t('random') }}
     </router-link>
 
     <template v-if="playlists">

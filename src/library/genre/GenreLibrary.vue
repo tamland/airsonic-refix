@@ -1,16 +1,16 @@
 <template>
   <div>
-    <PageBanner class="sort-banner" title="Genres">
+    <PageBanner class="sort-banner" :title="$t('genres')">
       <div class="sort-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li>
             <router-link :to="{ name: 'genres', params: { sort: 'a-z' } }">
-              A-Z
+              {{ $t('aZ') }}
             </router-link>
           </li>
           <li>
             <router-link :to="{ name: 'genres', params: { sort: 'most-albums' } }">
-              Most albums
+              {{ $t('mostAlbums') }}
             </router-link>
           </li>
         </ul>
@@ -23,8 +23,8 @@
               :to="{name: 'genre', params: { id: item.id } }"
               :title="item.name" :image="item.image" overlay-caption tint-artwork>
           <template #text>
-            <strong>{{ item.albumCount }}</strong> albums •
-            <strong>{{ item.trackCount }}</strong> tracks
+            {{ $tc('albumCount', item.albumCount) }} •
+            {{ $tc('trackCount', item.trackCount) }}
           </template>
         </Tile>
       </Tiles>

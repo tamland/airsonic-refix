@@ -2,8 +2,8 @@
   <div>
     <PageBanner
       class="artwork-banner"
-      :title="currentTrack ? (playerStore.streamTitle || currentTrack.title) : 'Playing'"
-      :eyebrow="currentTrack ? 'NOW PLAYING' : 'PLAYBACK QUEUE'"
+      :title="currentTrack ? (playerStore.streamTitle || currentTrack.title) : $t('playing')"
+      :eyebrow="currentTrack ? $t('nowPlaying') : $t('playbackQueue')"
     >
       <template #title-suffix>
         <template v-if="currentTrack?.album">
@@ -40,11 +40,11 @@
             >
               {{ name }}
             </router-link>
-            <span v-if="currentTrack.year" class="artwork-banner-pill">Release year {{ currentTrack.year }}</span>
-            <span v-if="dateAdded" class="artwork-banner-pill">Added to library {{ dateAdded }}</span>
+            <span v-if="currentTrack.year" class="artwork-banner-pill">{{ $t('releaseYear', { value: String(currentTrack.year) }) }}</span>
+            <span v-if="dateAdded" class="artwork-banner-pill">{{ $t('addedToLibrary', { value: dateAdded }) }}</span>
             <span v-if="suffix" class="artwork-banner-pill">
               <Icon :icon="audioFormatIcon(suffix)" />
-              {{ suffix.toUpperCase() }}<template v-if="(currentTrack.bitRate || 0) > 0"> &middot; {{ currentTrack.bitRate }} kbps</template>
+              {{ suffix.toUpperCase() }}<template v-if="(currentTrack.bitRate || 0) > 0"> &middot; {{ $t('bitrate', { bitrate: currentTrack.bitRate }) }}</template>
             </span>
           </div>
           <div v-if="lastFmUrl || currentTrack.musicBrainzUrl" class="d-flex gap-2 mt-2">
@@ -57,15 +57,15 @@
           </div>
           <div class="banner-actions text-nowrap">
             <b-button variant="primary" class="me-2" @click="playPause">
-              <Icon :icon="isPlaying ? 'pause' : 'play'" /> {{ isPlaying ? 'Pause' : 'Play' }}
+              <Icon :icon="isPlaying ? 'pause' : 'play'" /> {{ isPlaying ? $t('pause') : $t('play') }}
             </b-button>
-            <b-button variant="transparent" class="me-2" title="Shuffle queue" @click="shuffle">
+            <b-button variant="transparent" class="me-2" :title="$t('shuffleQueue')" @click="shuffle">
               <Icon icon="shuffle" />
             </b-button>
             <b-button
               variant="transparent"
               class="me-2"
-              :title="isFavourite ? 'Remove from favourites' : 'Add to favourites'"
+              :title="isFavourite ? $t('removeFromFavourites') : $t('addToFavourites')"
               :disabled="currentTrack.isStream"
               @click="toggleFavourite"
             >
@@ -73,10 +73,10 @@
             </b-button>
             <OverflowMenu variant="transparent">
               <DropdownItem icon="x" @click="clear">
-                Clear queue
+                {{ $t('clearQueue') }}
               </DropdownItem>
               <DropdownItem icon="plus" @click="savePlaylistModalVisible = true">
-                Save as playlist
+                {{ $t('saveAsPlaylist') }}
               </DropdownItem>
             </OverflowMenu>
           </div>
@@ -84,19 +84,19 @@
       </div>
       <div v-else class="banner-actions queue-banner-empty-controls">
         <b-button variant="transparent" class="me-2" :disabled="!tracks?.length" @click="shuffle">
-          <Icon icon="shuffle" /> Shuffle
+          <Icon icon="shuffle" /> {{ $t('shuffle') }}
         </b-button>
         <b-button variant="transparent" class="clear-btn" :disabled="!tracks?.length" @click="clear">
-          <Icon icon="x" /> Clear
+          <Icon icon="x" /> {{ $t('clear') }}
           <div v-if="tracks?.length === 1 " class="tooltip bs-tooltip-bottom">
             <div class="tooltip-inner">
-              Click again to clear current track
+              {{ $t('clickAgainToClearCurrentTrack') }}
             </div>
           </div>
         </b-button>
         <OverflowMenu variant="transparent">
           <DropdownItem icon="plus" @click="savePlaylistModalVisible = true">
-            Save as playlist
+            {{ $t('saveAsPlaylist') }}
           </DropdownItem>
         </OverflowMenu>
       </div>
@@ -105,13 +105,13 @@
       <BaseTable v-if="tracks?.length" class="queue-table">
         <BaseTableHead>
           <th class="text-start d-none d-lg-table-cell">
-            Artist
+            {{ $t('artist') }}
           </th>
           <th class="text-start d-none d-md-table-cell">
-            Album
+            {{ $t('album') }}
           </th>
           <th class="text-end d-none d-md-table-cell">
-            Duration
+            {{ $t('duration') }}
           </th>
         </BaseTableHead>
         <tbody>
@@ -129,7 +129,7 @@
               @dragend="endDrag"
               @click="play(index)">
             <CellTrackNumber class="queue-track-number" :active="index === queueIndex && isPlaying" :value="item.track">
-              <span class="queue-drag-handle" title="Drag to reorder" @click.stop>
+              <span class="queue-drag-handle" :title="$t('dragToReorder')" @click.stop>
                 <!-- energy-icons:grip-vertical-20-bold by Sam Passmore (MIT) -->
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <path fill="currentColor" d="M6.25 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m-5 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m-5 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0" />
@@ -143,13 +143,13 @@
             <CellActions :track="item">
               <hr class="dropdown-divider">
               <DropdownItem :disabled="index === 0" @click="playerStore.moveInQueue(index, index - 1)">
-                Move up
+                {{ $t('moveUp') }}
               </DropdownItem>
               <DropdownItem :disabled="index === tracks.length - 1" @click="playerStore.moveInQueue(index, index + 1)">
-                Move down
+                {{ $t('moveDown') }}
               </DropdownItem>
               <DropdownItem icon="x" variant="danger" :disabled="index === queueIndex" @click="remove(index)">
-                Remove
+                {{ $t('remove') }}
               </DropdownItem>
             </CellActions>
           </tr>

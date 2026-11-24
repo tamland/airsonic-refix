@@ -1,10 +1,10 @@
 <template>
-  <b-modal :visible="visible" title="Add podcast" ok-title="Add" @ok="confirm" @change="change">
+  <b-modal :visible="visible" :title="$t('addPodcast')" :ok-title="$t('add')" @ok="confirm" @change="change">
     <div class="mb-3">
-      <label class="form-label">URL</label>
+      <label class="form-label">{{ $t('url') }}</label>
       <input v-model="url" class="form-control" type="text" :class="{'is-invalid': hasError}">
       <div class="invalid-feedback">
-        Required
+        {{ $t('required') }}
       </div>
     </div>
   </b-modal>

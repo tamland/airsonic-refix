@@ -9,6 +9,7 @@ import AppComponent from '@/app/App.vue'
 import { components } from '@/shared/components'
 import { setupRouter } from '@/shared/router'
 import { useMainStore } from '@/shared/store'
+import { installI18n } from '@/shared/i18n'
 import { API } from '@/shared/api'
 import { createAuth } from '@/auth/service'
 import { setupAudio, usePlayerStore } from './player/store'
@@ -40,6 +41,7 @@ const pinia = createPinia()
   })
 
 const app = createApp(AppComponent)
+installI18n(app)
 app.use(pinia)
 app.use(auth)
 app.use(api)

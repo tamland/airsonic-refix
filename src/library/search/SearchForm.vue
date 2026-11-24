@@ -4,7 +4,7 @@
     <input
       v-model="query"
       class="form-control" type="search"
-      placeholder="Search your music…">
+      :placeholder="$t('searchYourMusic')">
   </form>
 </template>
 <script lang="ts">

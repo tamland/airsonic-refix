@@ -17,7 +17,7 @@
           </slot>
         </div>
       </div>
-      <router-link class="tile-link-overlay" :to="to" :aria-label="title || 'Open item'" />
+      <router-link class="tile-link-overlay" :to="to" :aria-label="title || $t('openItem')" />
       <template #context-menu>
         <slot name="context-menu" />
       </template>

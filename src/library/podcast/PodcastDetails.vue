@@ -1,7 +1,7 @@
 <template>
   <ContentLoader v-slot :loading="podcast == null">
     <template v-if="podcast">
-      <PageBanner class="artwork-banner" :title="podcast.name" eyebrow="PODCAST">
+      <PageBanner class="artwork-banner" :title="podcast.name" :eyebrow="$t('podcast')">
         <div class="artwork-banner-content">
           <div v-if="podcast.image" class="artwork-banner-artwork">
             <img :src="podcast.image" alt="">
@@ -13,17 +13,17 @@
             </OverflowFade>
             <div class="banner-actions text-nowrap">
               <b-button variant="primary" class="me-2" :disabled="playableTracks.length === 0" @click="playNow">
-                <Icon icon="play" /> Play
+                <Icon icon="play" /> {{ $t('play') }}
               </b-button>
-              <b-button variant="transparent" class="me-2" :disabled="playableTracks.length === 0" title="Shuffle" @click="shuffleNow">
+              <b-button variant="transparent" class="me-2" :disabled="playableTracks.length === 0" :title="$t('shuffle')" @click="shuffleNow">
                 <Icon icon="shuffle" />
               </b-button>
               <OverflowMenu variant="transparent">
                 <DropdownItem icon="refresh" @click="loadPodcast">
-                  Refresh episodes
+                  {{ $t('refreshEpisodes') }}
                 </DropdownItem>
                 <DropdownItem icon="x" variant="danger" @click="deletePodcast">
-                  Delete
+                  {{ $t('delete') }}
                 </DropdownItem>
               </OverflowMenu>
             </div>
@@ -37,7 +37,7 @@
       <BaseTable v-if="podcast.tracks.length > 0">
         <BaseTableHead>
           <th class="text-end d-none d-md-table-cell">
-            Duration
+            {{ $t('duration') }}
           </th>
         </BaseTableHead>
         <tbody>
@@ -52,7 +52,7 @@
             <CellActions :track="item">
               <template #download>
                 <DropdownItem icon="download" :disabled="downloading.has(item.episodeId)" @click="downloadEpisode(item)">
-                  Download to server
+                  {{ $t('downloadToServer') }}
                 </DropdownItem>
               </template>
             </CellActions>

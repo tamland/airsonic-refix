@@ -1,6 +1,6 @@
 <template>
   <ContentLoader v-slot :loading="items === null">
-    <PageBanner title="Radio" />
+    <PageBanner :title="$t('radio')" />
     <div class="d-flex justify-content-end align-items-start mb-2">
       <b-button variant="transparent" :disabled="unsupported" @click="openAddModal">
         <Icon icon="plus" />
@@ -10,32 +10,32 @@
     <TrackList v-if="items.length > 0" :tracks="items" no-artist no-album no-duration>
       <template #context-menu="{ item }">
         <DropdownItem icon="edit" @click="openEditModal(item)">
-          Edit
+          {{ $t('edit') }}
         </DropdownItem>
         <hr class="dropdown-divider">
         <DropdownItem icon="x" variant="danger" @click="deleteRadioStation(item)">
-          Delete
+          {{ $t('delete') }}
         </DropdownItem>
       </template>
     </TrackList>
-    <EmptyIndicator v-else-if="unsupported" label="Not supported" />
+    <EmptyIndicator v-else-if="unsupported" :label="$t('notSupported')" />
     <EmptyIndicator v-else />
 
     <EditModal v-model:visible="modalVisible" :item="editItem" @confirm="saveRadioStation">
       <template #title="{ item }">
-        {{ item?.id ? "Edit" : "Add" }} Radio Station
+        {{ item?.id ? $t('editRadioStation') : $t('addRadioStation') }}
       </template>
       <template #default="{ item }">
         <div class="mb-3">
-          <label class="form-label">Name</label>
+          <label class="form-label">{{ $t('name') }}</label>
           <input v-model="item.title" class="form-control" type="text">
         </div>
         <div class="mb-3">
-          <label class="form-label">Stream URL</label>
+          <label class="form-label">{{ $t('streamUrl') }}</label>
           <input v-model="item.url" class="form-control" type="text">
         </div>
         <div class="mb-3">
-          <label class="form-label">Home Page URL</label>
+          <label class="form-label">{{ $t('homePageUrl') }}</label>
           <input v-model="item.description" class="form-control" type="text">
         </div>
       </template>

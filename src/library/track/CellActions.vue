@@ -2,26 +2,26 @@
   <td class="text-center" @click.stop="">
     <OverflowMenu>
       <DropdownItem v-if="!track.isUnavailable" icon="plus" @click="setNextInQueue()">
-        Play next
+        {{ $t('playNext') }}
       </DropdownItem>
       <DropdownItem v-if="!track.isUnavailable" icon="plus" @click="addToQueue()">
-        Add to queue
+        {{ $t('addToQueue') }}
       </DropdownItem>
       <DropdownItem v-if="!track.isStream" icon="plus" @click="showPlaylistSelect = true">
-        Add to playlist
+        {{ $t('addToPlaylist') }}
       </DropdownItem>
       <DropdownItem v-if="!track.isStream" :icon="isFavourite ? 'heart-fill' : 'heart'" @click="toggleFavourite()">
-        Favourite
+        {{ $t('favourite') }}
       </DropdownItem>
       <slot name="download">
         <DropdownItem v-if="!track.isStream" icon="download" @click="download()">
-          Download
+          {{ $t('download') }}
         </DropdownItem>
       </slot>
       <slot :item="track" />
     </OverflowMenu>
 
-    <b-modal v-model="showPlaylistSelect" title="Add to playlist" no-footer>
+    <b-modal v-model="showPlaylistSelect" :title="$t('addToPlaylist')" no-footer>
       <div class="list-group list-group-flush">
         <button
           v-for="item in playlistStore.playlists" :key="item.id"

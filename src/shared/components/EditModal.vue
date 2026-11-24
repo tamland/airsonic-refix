@@ -1,6 +1,6 @@
 <template>
   <b-modal
-    ok-title="Save"
+    :ok-title="$t('save')"
     :visible="visible"
     @ok="confirm"
     @update:visible="$emit('update:visible', $event)"

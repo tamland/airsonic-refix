@@ -4,7 +4,7 @@
       v-if="alphabetical"
       v-slot="{ items }"
       :items="albums"
-      label="Jump to albums by title"
+      :label="$t('jumpToAlbumsByTitle')"
       item-name="albums"
       :has-more="hasMore"
       :load-more="loadMore"

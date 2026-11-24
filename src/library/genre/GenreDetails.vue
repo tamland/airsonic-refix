@@ -1,15 +1,15 @@
 <template>
   <div>
-    <PageBanner class="section-banner" :title="id" eyebrow="GENRE">
+    <PageBanner class="section-banner" :title="id" :eyebrow="$t('genre')">
       <ul class="nav-underlined section-banner-tabs mb-0">
         <li>
           <router-link :to="{ name: 'genre', params: { id, section: '' } }">
-            Albums
+            {{ $t('albums') }}
           </router-link>
         </li>
         <li>
           <router-link :to="{... $route, params: { section: 'tracks' }}">
-            Tracks
+            {{ $t('tracks') }}
           </router-link>
         </li>
       </ul>

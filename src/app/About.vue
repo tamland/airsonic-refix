@@ -1,5 +1,5 @@
 <template>
-  <b-modal size="lg" title="About" no-footer :visible="visible" @change="$emit('close')">
+  <b-modal size="lg" :title="$t('about')" no-footer :visible="visible" @change="$emit('close')">
     <div style="width: 200px" class="mx-auto mb-3">
       <Logo />
     </div>
@@ -8,23 +8,23 @@
         GitHub <Icon icon="link" />
       </ExternalLink>
       <p>
-        Licensed under the AGPLv3 license.
+        {{ $t('licensedUnderTheAgplv3License') }}
       </p>
-      <div>Build: {{ build }}</div>
-      <div>Build date: {{ buildDate }}</div>
+      <div>{{ $t('build') }} {{ build }}</div>
+      <div>{{ $t('buildDate') }} {{ buildDate }}</div>
 
       <div class="mt-4">
-        <div>Server name: {{ auth.serverInfo?.name }}</div>
-        <div>Server version: {{ auth.serverInfo?.version }}</div>
+        <div>{{ $t('serverName') }} {{ auth.serverInfo?.name }}</div>
+        <div>{{ $t('serverVersion') }} {{ auth.serverInfo?.version }}</div>
         <div>
-          Server URL:
+          {{ $t('serverUrl') }}
           <ExternalLink :href="auth.server">
             {{ auth.server }}
           </ExternalLink>
         </div>
-        <div>OpenSubsonic: {{ auth.serverInfo?.openSubsonic ?? false }}</div>
+        <div>{{ $t('opensubsonic') }} {{ auth.serverInfo?.openSubsonic ? $t('yes') : $t('no') }}</div>
         <div v-if="auth.serverInfo?.openSubsonic">
-          OpenSubsonic extensions: {{ auth.serverInfo?.extensions?.join(", ") }}
+          {{ $t('opensubsonicExtensions') }} {{ auth.serverInfo?.extensions?.join(", ") }}
         </div>
       </div>
     </div>

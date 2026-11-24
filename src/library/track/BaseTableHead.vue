@@ -5,11 +5,11 @@
         #
       </th>
       <th scope="col" class="text-start">
-        Title
+        {{ $t('title') }}
       </th>
       <slot />
       <th scope="col" class="text-center">
-        Actions
+        {{ $t('actions') }}
       </th>
     </tr>
   </thead>

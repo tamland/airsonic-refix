@@ -1,22 +1,22 @@
 <template>
   <div>
-    <PageBanner class="playlist-library-banner" title="Playlists" eyebrow="PLAYLIST LIBRARY">
+    <PageBanner class="playlist-library-banner" :title="$t('playlists')" :eyebrow="$t('playlistLibrary')">
       <div class="playlist-library-controls">
         <ul class="nav-underlined mb-0">
           <li>
             <router-link :to="{ name: 'playlists', params: { sort: 'a-z' } }">
-              A-Z
+              {{ $t('aZ') }}
             </router-link>
           </li>
           <li>
             <router-link :to="{ name: 'playlists', params: { sort: 'recently-added' } }">
-              Recently added
+              {{ $t('recentlyAdded') }}
             </router-link>
           </li>
         </ul>
         <div class="d-flex align-items-center gap-3">
           <LibraryViewToggle v-model="mainStore.playlistListView" />
-          <b-button variant="transparent" class="playlist-create-trigger" aria-label="Create playlist" @click="showAddModal = true">
+          <b-button variant="transparent" class="playlist-create-trigger" :aria-label="$t('createPlaylist')" @click="showAddModal = true">
             <Icon icon="plus" />
           </b-button>
         </div>
@@ -31,22 +31,22 @@
         :to="{name: 'playlist', params: { id: item.id } }"
         :title="item.name">
         <template #text>
-          <strong>{{ item.trackCount }}</strong> tracks
+          {{ $tc('trackCount', item.trackCount) }}
         </template>
         <template #context-menu>
           <DropdownItem icon="play" @click="playNow(item.id)">
-            Play
+            {{ $t('play') }}
           </DropdownItem>
           <DropdownItem icon="plus" @click="playNext(item.id)">
-            Play next
+            {{ $t('playNext') }}
           </DropdownItem>
           <DropdownItem icon="plus" @click="playLater(item.id)">
-            Add to queue
+            {{ $t('addToQueue') }}
           </DropdownItem>
         </template>
       </Tile>
     </Tiles>
-    <EmptyIndicator v-else icon="playlist" label="No playlists yet" />
+    <EmptyIndicator v-else icon="playlist" :label="$t('noPlaylistsYet')" />
     <CreatePlaylistModal v-model:visible="showAddModal" />
   </div>
 </template>

@@ -2,16 +2,16 @@
   <BaseTable>
     <BaseTableHead>
       <th v-if="!noArtist" scope="col" class="text-start d-none d-lg-table-cell">
-        Artist
+        {{ $t('artist') }}
       </th>
       <th v-if="!noAlbum" scope="col" class="text-start d-none d-md-table-cell">
-        Album
+        {{ $t('album') }}
       </th>
       <th v-if="!noDuration" scope="col" class="text-end d-none d-md-table-cell">
-        Duration
+        {{ $t('duration') }}
       </th>
       <th v-if="showFormat" scope="col" class="text-end">
-        Format
+        {{ $t('format') }}
       </th>
     </BaseTableHead>
     <tbody>
@@ -19,7 +19,7 @@
         <tr v-if="discHeadings && (index === 0 || (item.discNumber ?? 1) !== (tracks[index - 1].discNumber ?? 1))" class="disc-heading">
           <th :colspan="columnCount" class="text-start pt-3">
             <h2 class="h5 mb-0">
-              Disc {{ item.discNumber ?? 1 }}
+              {{ $t('disc', { value: item.discNumber ?? 1 }) }}
             </h2>
           </th>
         </tr>
@@ -100,7 +100,7 @@
     methods: {
       trackFormat(track: Track) {
         const format = track.suffix?.trim().replace(/^\./, '').toUpperCase()
-        const bitrate = track.bitRate && track.bitRate > 0 ? `${track.bitRate} kbps` : ''
+        const bitrate = track.bitRate && track.bitRate > 0 ? this.$t('bitrate', { bitrate: track.bitRate }) : ''
         return [format, bitrate].filter(Boolean).join(' · ') || '—'
       },
       async play(index: number) {

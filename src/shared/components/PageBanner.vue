@@ -311,7 +311,7 @@
       color-mix(in srgb, var(--app-accent) 36%, var(--app-background-surface)),
       color-mix(in srgb, var(--app-accent) 22%, var(--app-background-surface))) !important;
   }
-  .banner-eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .2em; color: #c5c9ea; margin: 0 0 6px; }
+  .banner-eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .2em; color: #c5c9ea; margin: 0 0 6px; text-transform: uppercase; }
   h1 { font-size: clamp(2.25rem, 4vw, 3.35rem); letter-spacing: -.03em; font-weight: 600; margin: 0; text-shadow: 0 0 18px rgba(221, 228, 255, .2); }
   .page-banner-home h1 { font-size: clamp(3rem, 5vw, 4.2rem); }
   @media (max-width: 767px) {

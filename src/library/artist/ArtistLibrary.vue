@@ -1,16 +1,16 @@
 <template>
   <div>
-    <PageBanner class="sort-banner" title="Artists">
+    <PageBanner class="sort-banner" :title="$t('artists')">
       <div class="sort-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li>
             <router-link :to="{ name: 'artists', params: { sort: 'a-z' } }">
-              A-Z
+              {{ $t('aZ') }}
             </router-link>
           </li>
           <li>
             <router-link :to="{ name: 'artists', params: { sort: 'most-albums' } }">
-              Most albums
+              {{ $t('mostAlbums') }}
             </router-link>
           </li>
         </ul>
@@ -22,7 +22,7 @@
         v-if="sort === 'a-z'"
         v-slot="{ items: artists }"
         :items="sortedItems"
-        label="Jump to artists by name"
+        :label="$t('jumpToArtistsByName')"
         item-name="artists"
       >
         <ArtistList :items="artists" :list-view="mainStore.artistListView" />
