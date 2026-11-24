@@ -21,7 +21,10 @@
       <Tiles v-if="sortedItems.length > 0" square :list-view="mainStore.genreListView">
         <Tile v-for="item in sortedItems" :key="item.id"
               :to="{name: 'genre', params: { id: item.id } }"
-              :title="item.name" :image="item.image" overlay-caption tint-artwork>
+              :title="item.name" overlay-caption tint-artwork>
+          <template #artwork>
+            <ArtworkMosaic :cache-id="`genre:${item.id}`" :load="() => loadArtwork(item)" />
+          </template>
           <template #text>
             {{ $tc('albumCount', item.albumCount) }} •
             {{ $tc('trackCount', item.trackCount) }}
@@ -37,10 +40,12 @@
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import ArtworkMosaic from '@/shared/components/ArtworkMosaic.vue'
+  import type { GenreSummary } from '@/shared/api'
   import { orderBy } from 'lodash-es'
 
   export default defineComponent({
-    components: { LibraryViewToggle, PageBanner },
+    components: { ArtworkMosaic, LibraryViewToggle, PageBanner },
     props: {
       sort: { type: String, default: 'a-z' },
     },
@@ -50,11 +55,11 @@
     data() {
       return {
         loading: true,
-        items: [],
+        items: [] as GenreSummary[],
       }
     },
     computed: {
-      sortedItems(): any[] {
+      sortedItems(): GenreSummary[] {
         return this.sort === 'a-z'
           ? orderBy(this.items, 'name')
           : orderBy(this.items, 'albumCount', 'desc')
@@ -63,6 +68,23 @@
     async created() {
       this.items = await this.$api.getGenres()
       this.loading = false
+    },
+    methods: {
+      async loadArtwork({ id, albumCount }: GenreSummary) {
+        const offsets = new Set<number>()
+        while (offsets.size < Math.min(4, albumCount)) {
+          offsets.add(Math.floor(Math.random() * albumCount))
+        }
+
+        const results = await Promise.allSettled(
+          Array.from(offsets, offset => this.$api.getAlbumsByGenre(id, 1, offset))
+        )
+        const albums = results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+        if (results.length && results.every(result => result.status === 'rejected')) {
+          throw results[0].reason
+        }
+        return [...new Set(albums.flatMap(album => album.image ? [album.image] : []))]
+      },
     },
   })
 </script>

@@ -25,11 +25,17 @@
     <Tiles v-if="items.length > 0" square :list-view="mainStore.playlistListView">
       <Tile
         v-for="item in items" :key="item.id"
-        :image="item.image"
         overlay-caption
         tint-artwork
         :to="{name: 'playlist', params: { id: item.id } }"
         :title="item.name">
+        <template #artwork>
+          <ArtworkMosaic
+            :key="`${item.updatedAt}:${item.trackCount}`"
+            :cache-id="`playlist:${item.id}`"
+            :version="`${item.updatedAt}:${item.trackCount}`"
+            :load="() => loadArtwork(item)" />
+        </template>
         <template #text>
           {{ $tc('trackCount', item.trackCount) }}
         </template>
@@ -56,12 +62,15 @@
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
-  import { orderBy } from 'lodash-es'
+  import { orderBy, sampleSize } from 'lodash-es'
+  import ArtworkMosaic from '@/shared/components/ArtworkMosaic.vue'
+  import type { Playlist } from '@/shared/api'
   import { usePlaylistStore } from '@/library/playlist/store'
   import { usePlayerStore } from '@/player/store'
 
   export default defineComponent({
     components: {
+      ArtworkMosaic,
       CreatePlaylistModal,
       LibraryViewToggle,
       PageBanner,
@@ -83,6 +92,13 @@
       }
     },
     methods: {
+      async loadArtwork({ id, trackCount }: Playlist) {
+        if (!trackCount) return []
+
+        const { tracks = [] } = await this.$api.getPlaylist(id)
+        const covers = new Set(tracks.flatMap(track => track.image ? [track.image] : []))
+        return sampleSize([...covers], 4)
+      },
       async playNow(id: string) {
         const playlist = await this.$api.getPlaylist(id)
         return this.playerStore.playTrackList(playlist.tracks!)

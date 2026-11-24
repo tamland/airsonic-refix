@@ -72,7 +72,7 @@
   import { defineComponent } from 'vue'
   import AlbumList from '@/library/album/AlbumList.vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
-  import { Album, Genre } from '@/shared/api'
+  import { Album, GenreSummary } from '@/shared/api'
   import { orderBy } from 'lodash-es'
 
   export default defineComponent({
@@ -85,7 +85,7 @@
           'recently-played': [] as Album[],
           'most-played': [] as Album[],
           random: [] as Album[],
-          genres: [] as Genre[],
+          genres: [] as GenreSummary[],
         }
       }
     },

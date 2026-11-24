@@ -13,6 +13,12 @@ export interface Genre {
   name: string
 }
 
+export interface GenreSummary extends Genre {
+  id: string
+  albumCount: number
+  trackCount: number
+}
+
 export interface Track {
   id: string
   title: string
@@ -198,7 +204,7 @@ export class API {
     }
   }
 
-  async getGenres() {
+  async getGenres(): Promise<GenreSummary[]> {
     const response = await this.fetch('rest/getGenres', {})
     return (response.genres.genre || [])
       .map((item: any) => ({
@@ -210,7 +216,7 @@ export class API {
       .sort((a: any, b:any) => b.albumCount - a.albumCount)
   }
 
-  async getAlbumsByGenre(id: string, size: number, offset = 0) {
+  async getAlbumsByGenre(id: string, size: number, offset = 0): Promise<Album[]> {
     const params = {
       type: 'byGenre',
       genre: id,

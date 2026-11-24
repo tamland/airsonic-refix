@@ -2,8 +2,10 @@
   <div class="tile card" :class="{'tile-tinted': tintArtwork, 'tile-caption-overlay': overlayCaption}">
     <ContextMenu class="tile-context" :enabled="!!$slots['context-menu']">
       <div class="tile-img">
-        <img v-if="image" :src="image">
-        <img v-else src="@/shared/assets/fallback.svg">
+        <slot name="artwork">
+          <img v-if="image" :src="image">
+          <img v-else src="@/shared/assets/fallback.svg">
+        </slot>
       </div>
       <div class="card-body">
         <div class="text-truncate fw-bold">
