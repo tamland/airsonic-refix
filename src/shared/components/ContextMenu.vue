@@ -4,7 +4,7 @@
     <ul
       v-if="enabled && visible"
       :class="['dropdown-menu', 'position-absolute', 'show']"
-      :style="{ left: `${position.left}px`,top: `${position.top}px` }"
+      :style="{ left: `min(${position.left}px, var(--context-menu-max-left, 100%))`, top: `${position.top}px` }"
     >
       <slot name="context-menu" />
     </ul>

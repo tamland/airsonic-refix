@@ -8,6 +8,10 @@ export const useMainStore = defineStore('main', {
     server: null as null | string,
     error: null as null | Error,
     menuVisible: false,
+    albumListView: useLocalStorage('settings.albumListView', false),
+    artistListView: useLocalStorage('settings.artistListView', false),
+    genreListView: useLocalStorage('settings.genreListView', false),
+    playlistListView: useLocalStorage('settings.playlistListView', false),
     artistAlbumSortOrder: useLocalStorage<'desc' | 'asc'>('settings.artistAlbumSortOrder', 'desc')
   }),
   actions: {

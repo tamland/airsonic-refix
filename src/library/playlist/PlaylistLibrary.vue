@@ -14,15 +14,20 @@
             </router-link>
           </li>
         </ul>
-        <b-button variant="transparent" class="playlist-create-trigger" aria-label="Create playlist" @click="showAddModal = true">
-          <Icon icon="plus" />
-        </b-button>
+        <div class="d-flex align-items-center gap-3">
+          <LibraryViewToggle v-model="mainStore.playlistListView" />
+          <b-button variant="transparent" class="playlist-create-trigger" aria-label="Create playlist" @click="showAddModal = true">
+            <Icon icon="plus" />
+          </b-button>
+        </div>
       </div>
     </PageBanner>
-    <Tiles v-if="items.length > 0" square>
+    <Tiles v-if="items.length > 0" square :list-view="mainStore.playlistListView">
       <Tile
         v-for="item in items" :key="item.id"
         :image="item.image"
+        overlay-caption
+        tint-artwork
         :to="{name: 'playlist', params: { id: item.id } }"
         :title="item.name">
         <template #text>
@@ -48,6 +53,8 @@
 <script lang="ts">
   import { computed, defineComponent, ref } from 'vue'
   import CreatePlaylistModal from '@/library/playlist/CreatePlaylistModal.vue'
+  import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
+  import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
   import { orderBy } from 'lodash-es'
   import { usePlaylistStore } from '@/library/playlist/store'
@@ -56,6 +63,7 @@
   export default defineComponent({
     components: {
       CreatePlaylistModal,
+      LibraryViewToggle,
       PageBanner,
     },
     props: {
@@ -64,6 +72,7 @@
     setup(props) {
       const store = usePlaylistStore()
       return {
+        mainStore: useMainStore(),
         showAddModal: ref(false),
         loading: computed(() => store.playlists === null),
         items: computed(() =>
@@ -92,4 +101,7 @@
 <style scoped>
   .playlist-library-banner :deep(.banner-copy) { width: 100%; }
   .playlist-library-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
+  @media (max-width: 767px) {
+    .playlist-library-controls { flex-wrap: wrap; }
+  }
 </style>

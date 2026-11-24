@@ -13,19 +13,15 @@
       <DropdownItem v-if="!track.isStream" :icon="isFavourite ? 'heart-fill' : 'heart'" @click="toggleFavourite()">
         Favourite
       </DropdownItem>
-      <DropdownItem v-if="!track.isStream" icon="download" @click="download()">
-        Download
-      </DropdownItem>
+      <slot name="download">
+        <DropdownItem v-if="!track.isStream" icon="download" @click="download()">
+          Download
+        </DropdownItem>
+      </slot>
       <slot :item="track" />
     </OverflowMenu>
 
-    <b-modal v-model="showPlaylistSelect" ok-only ok-variant="transparent" ok-title="Cancel" size="md">
-      <template #modal-header>
-        <h5 class="modal-title">
-          Add to playlist
-        </h5>
-        <button class="btn-close" @click="showPlaylistSelect = false" />
-      </template>
+    <b-modal v-model="showPlaylistSelect" title="Add to playlist" no-footer>
       <div class="list-group list-group-flush">
         <button
           v-for="item in playlistStore.playlists" :key="item.id"

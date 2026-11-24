@@ -4,7 +4,7 @@
   </td>
 </template>
 <script lang="ts">
-  import { defineComponent } from 'vue'
+  import { computed, defineComponent } from 'vue'
   import { formatDuration } from '@/shared/utils'
 
   export default defineComponent({
@@ -13,7 +13,7 @@
     },
     setup(props) {
       return {
-        duration: props.track.duration ? formatDuration(props.track.duration) : ''
+        duration: computed(() => props.track.duration ? formatDuration(props.track.duration) : '')
       }
     }
   })

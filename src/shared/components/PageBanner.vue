@@ -15,17 +15,8 @@
   import { defineComponent, onBeforeUnmount, onMounted, ref } from 'vue'
   import { usePlayerStore } from '@/player/store'
 
-  function readColor(name: string): [number, number, number] {
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-    const hex = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i)
-    if (hex) {
-      const digits = hex[1].length === 3 ? hex[1].split('').map(digit => digit + digit).join('') : hex[1]
-      const number = Number.parseInt(digits, 16)
-      return [(number >> 16) & 255, (number >> 8) & 255, number & 255]
-    }
-
-    const rgb = value.match(/[\d.]+/g)
-    return rgb ? [Number(rgb[0]), Number(rgb[1]), Number(rgb[2])] : [120, 145, 255]
+  function waveEnvelope(position: number) {
+    return 2.5 * Math.sin(Math.PI * position) ** 3
   }
 
   export default defineComponent({
@@ -41,8 +32,8 @@
       let observer: ResizeObserver | undefined
       let themeObserver: MutationObserver | undefined
       let reducedMotion = false
-      let accent: [number, number, number] = [98, 101, 245]
-      let softAccent: [number, number, number] = [169, 152, 255]
+      let waveColor = '#202d50'
+      let waveHighlight = '#202d50'
       const spectrum = new Uint8Array(1024)
       const rawFrequencyBands = new Float32Array(64)
       const frequencyBands = new Float32Array(64)
@@ -61,11 +52,11 @@
 
         for (let strand = 0; strand < strands; strand += 1) {
           const relative = strand / (strands - 1) - 0.5
-          const color = strand % 3 === 0 ? softAccent : accent
+          const emphasized = strand % 4 === 0
           context.beginPath()
           for (let x = 0; x <= width; x += 3) {
             const position = x / width
-            const envelope = Math.pow(Math.sin(Math.PI * position), 1.5)
+            const envelope = waveEnvelope(position)
             const twistPhase = position * Math.PI * 4 - phase * 0.35
             const twistedOffset = (
               relative * Math.cos(twistPhase) +
@@ -74,16 +65,18 @@
             const wave = Math.sin(position * Math.PI * 6.2 - phase + relative * 0.7) * 0.62 +
               Math.sin(position * Math.PI * 11.4 + phase * 0.72 + relative) * 0.23 +
               Math.sin(position * Math.PI * 2.8 - phase * 0.46) * 0.15
-            const y = center + twistedOffset * height * 0.12 * envelope + wave * height * 0.035 * envelope
+            const y = center + twistedOffset * height * 0.16 * envelope + wave * height * 0.06 * envelope
             if (x === 0) context.moveTo(x, y)
             else context.lineTo(x, y)
           }
-          context.strokeStyle = `rgba(${color.join(', ')}, 0.34)`
-          context.lineWidth = strand % 4 === 0 ? 1.05 : 0.72
-          context.shadowColor = `rgba(${color.join(', ')}, 0.2)`
-          context.shadowBlur = strand % 4 === 0 ? 7 : 2
+          context.strokeStyle = waveHighlight
+          context.globalAlpha = emphasized ? 1 : 0.7
+          context.lineWidth = emphasized ? 1.05 : 0.72
+          context.shadowColor = waveColor
+          context.shadowBlur = emphasized ? 7 : 2
           context.stroke()
         }
+        context.globalAlpha = 1
         context.shadowBlur = 0
       }
 
@@ -93,12 +86,12 @@
         let midEnergy = 0
         for (let row = 18; row <= 39; row += 1) midEnergy += frequencyBands[row]
         midEnergy /= 22
-        const spreadRatio = 0.2 + bassEnvelope * 0.45
+        const spreadRatio = 0.24 + bassEnvelope * 0.1
         const deformation = 0.004 + midEnergy * 0.016
 
         for (let strand = 0; strand < strands; strand += 1) {
           const relative = strand / (strands - 1) - 0.5
-          const color = strand % 3 === 0 ? softAccent : accent
+          const emphasized = strand % 4 === 0
           context.beginPath()
           let previousX = 0
           let previousY = center + relative * height * 0.55 * frequencyBands[0]
@@ -111,7 +104,7 @@
             const rowProgress = rowPosition - lowerRow
             const easedProgress = rowProgress * rowProgress * (3 - 2 * rowProgress)
             const spectralAmplitude = frequencyBands[lowerRow] * (1 - easedProgress) + frequencyBands[upperRow] * easedProgress
-            const envelope = Math.pow(Math.sin(Math.PI * position), 1.5)
+            const envelope = waveEnvelope(position)
             const twistPhase = position * Math.PI * 4 - phase * 0.35
             const twistedOffset = (
               relative * Math.cos(twistPhase) +
@@ -129,12 +122,14 @@
           }
           context.lineTo(width, previousY)
 
-          context.strokeStyle = `rgba(${color.join(', ')}, 0.42)`
-          context.lineWidth = strand % 4 === 0 ? 1.15 : 0.72
-          context.shadowColor = `rgba(${color.join(', ')}, 0.24)`
-          context.shadowBlur = strand % 4 === 0 ? 7 : 2
+          context.strokeStyle = waveHighlight
+          context.globalAlpha = emphasized ? 1 : 0.8
+          context.lineWidth = emphasized ? 1.15 : 0.72
+          context.shadowColor = waveColor
+          context.shadowBlur = emphasized ? 7 : 2
           context.stroke()
         }
+        context.globalAlpha = 1
         context.shadowBlur = 0
       }
 
@@ -215,8 +210,10 @@
           observer.observe(waveCanvas.value)
         }
         const refreshThemeColors = () => {
-          accent = readColor('--app-accent')
-          softAccent = readColor('--app-accent-soft')
+          if (!waveCanvas.value) return
+          const styles = getComputedStyle(waveCanvas.value)
+          waveColor = styles.color
+          waveHighlight = styles.borderTopColor
           cancelAnimationFrame(frame)
           draw()
         }
@@ -249,11 +246,32 @@
     align-items: center;
     isolation: isolate;
     color: #f6f7ff;
-    background: radial-gradient(ellipse at 50% 54%, rgba(var(--app-accent-rgb), .12), transparent 55%),
-      linear-gradient(110deg, var(--app-background), var(--app-background-surface) 54%, var(--app-background));
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+    --banner-gradient-color: color-mix(in srgb, var(--app-accent) 36%, var(--app-background-raised));
+    --banner-highlight-color: color-mix(in srgb, var(--app-accent-soft) 48%, transparent);
+    background:
+      radial-gradient(ellipse at 94% 0%, var(--banner-highlight-color), transparent 64%),
+      linear-gradient(115deg, var(--app-background) 8%, var(--banner-gradient-color) 74%, var(--app-background-raised));
+    box-shadow: inset 0 2px 5px rgba(var(--app-accent-rgb), .08), 0 10px 24px rgba(5, 9, 23, .28);
+  }
+  .page-banner::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(155deg,
+      color-mix(in srgb, var(--app-accent-soft) 26%, transparent),
+      color-mix(in srgb, var(--app-accent-soft) 14%, transparent) 32%,
+      color-mix(in srgb, var(--app-accent-soft) 5%, transparent) 68%,
+      color-mix(in srgb, var(--app-accent-soft) 12%, transparent));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
   }
   .banner-wave {
+    color: var(--banner-gradient-color);
+    border-top-color: var(--banner-highlight-color);
     position: absolute;
     z-index: 0;
     inset: 0;
@@ -268,27 +286,39 @@
   .banner-copy { z-index: 2; position: relative; }
   .banner-copy h1,
   .banner-eyebrow { position: relative; z-index: 3; }
-  .banner-copy :deep(.nav-underlined a) {
+  .banner-copy :deep(.nav-underlined a),
+  .banner-copy :deep(.nav-pill) {
     position: relative;
     z-index: 4;
-    background: color-mix(in srgb, var(--app-background-surface) 94%, transparent);
+    background: color-mix(in srgb, var(--app-accent) 14%, var(--app-background-surface));
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
+  .banner-copy :deep(.nav-underlined a:hover),
+  .banner-copy :deep(.nav-underlined a:focus-visible),
+  .banner-copy :deep(.nav-pill:is(:hover, :focus-visible)) {
+    border-color: rgba(var(--app-accent-rgb), .42);
+    background: color-mix(in srgb, var(--app-accent) 26%, var(--app-background-surface));
+  }
   .banner-copy :deep(.nav-underlined a.active),
-  .banner-copy :deep(.nav-underlined a.router-link-active) {
+  .banner-copy :deep(.nav-underlined a.router-link-active),
+  .banner-copy :deep(.nav-pill[aria-checked='true']) {
     background: linear-gradient(120deg,
       color-mix(in srgb, var(--app-accent) 38%, var(--app-background-surface)),
       color-mix(in srgb, var(--app-accent) 22%, var(--app-background-surface)));
   }
-  .banner-copy :deep(.btn-transparent) {
-    position: relative;
-    z-index: 4;
+  .banner-copy :deep(.btn:is(.btn-transparent, .btn-link):not(.overflow-menu-toggle)) {
+    border-color: rgba(var(--app-accent-rgb), .34) !important;
+    border-radius: 999px !important;
     background: linear-gradient(145deg,
-      color-mix(in srgb, var(--app-background-surface) 95%, transparent),
-      color-mix(in srgb, var(--app-background-surface) 90%, transparent)) !important;
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
+      color-mix(in srgb, var(--app-accent) 24%, var(--app-background-surface)),
+      color-mix(in srgb, var(--app-accent) 12%, var(--app-background-surface))) !important;
+  }
+  .banner-copy :deep(.btn:is(.btn-transparent, .btn-link):not(.overflow-menu-toggle):is(:hover, :focus-visible, :active)) {
+    border-color: rgba(var(--app-accent-rgb), .58) !important;
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--app-accent) 36%, var(--app-background-surface)),
+      color-mix(in srgb, var(--app-accent) 22%, var(--app-background-surface))) !important;
   }
   .banner-eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .2em; color: #c5c9ea; margin: 0 0 6px; }
   h1 { font-size: clamp(2.25rem, 4vw, 3.35rem); letter-spacing: -.03em; font-weight: 600; margin: 0; text-shadow: 0 0 18px rgba(221, 228, 255, .2); }
@@ -296,5 +326,8 @@
   @media (max-width: 767px) {
     .page-banner { min-height: 120px; padding: 20px 24px; }
     .page-banner-home { min-height: 200px; padding: 24px; }
+    .banner-copy { min-width: 0; }
+    .banner-copy :deep(.nav-underlined) { flex-wrap: wrap; overflow: visible; }
+    .banner-copy :deep(.banner-actions) { display: flex; flex-wrap: wrap; row-gap: .5rem; }
   }
 </style>

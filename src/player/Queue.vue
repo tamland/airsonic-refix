@@ -14,9 +14,10 @@
           <div class="d-flex flex-wrap align-items-center">
             <div v-if="currentTrack.artists.length">
               by
-              <span v-for="(artist, index) in currentTrack.artists" :key="artist.id">
+              <span v-for="(artist, index) in currentTrack.artists" :key="artist.id || index">
                 <span v-if="index > 0">, </span>
-                <router-link :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
+                <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
+                <span v-else>{{ artist.name }}</span>
               </span>
             </div>
             <router-link
@@ -28,8 +29,8 @@
             </router-link>
             <span v-else-if="currentTrack.album" class="ms-2">{{ currentTrack.album }}</span>
           </div>
-          <div class="text-nowrap mt-3">
-            <b-button variant="light" class="me-2" @click="playPause">
+          <div class="banner-actions text-nowrap mt-3">
+            <b-button variant="primary" class="me-2" @click="playPause">
               <Icon :icon="isPlaying ? 'pause' : 'play'" /> {{ isPlaying ? 'Pause' : 'Play' }}
             </b-button>
             <b-button variant="transparent" class="me-2" title="Shuffle queue" @click="shuffle">
@@ -55,7 +56,7 @@
           </div>
         </div>
       </div>
-      <div v-else class="queue-banner-empty-controls">
+      <div v-else class="banner-actions queue-banner-empty-controls">
         <b-button variant="transparent" class="me-2" :disabled="!tracks?.length" @click="shuffle">
           <Icon icon="shuffle" /> Shuffle
         </b-button>
@@ -75,7 +76,7 @@
       </div>
     </PageBanner>
     <ContentLoader v-slot :loading="loading">
-      <BaseTable v-if="tracks.length > 0">
+      <BaseTable v-if="tracks?.length">
         <BaseTableHead>
           <th class="text-start d-none d-lg-table-cell">
             Artist
@@ -89,16 +90,38 @@
         </BaseTableHead>
         <tbody>
           <tr v-for="(item, index) in tracks" :key="index"
-              :class="{'active': index === queueIndex}"
-              :draggable="true" @dragstart="dragstart(item.id, $event)"
+              :class="{
+                active: index === queueIndex,
+                'queue-drop-before': dropIndex === index && dragIndex > index,
+                'queue-drop-after': dropIndex === index && dragIndex < index,
+              }"
+              :draggable="true"
+              @dragstart="dragstart(index, item.id, $event)"
+              @dragover="dragover(index, $event)"
+              @dragleave="dragleave($event)"
+              @drop="drop(index, $event)"
+              @dragend="endDrag"
               @click="play(index)">
-            <CellTrackNumber :active="index === queueIndex && isPlaying" :value="item.track" />
+            <CellTrackNumber class="queue-track-number" :active="index === queueIndex && isPlaying" :value="item.track">
+              <span class="queue-drag-handle" title="Drag to reorder" @click.stop>
+                <!-- energy-icons:grip-vertical-20-bold by Sam Passmore (MIT) -->
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M6.25 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m-5 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m-5 5a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0m5 0a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 0 1-2.5 0" />
+                </svg>
+              </span>
+            </CellTrackNumber>
             <CellTitle :track="item" />
             <CellArtist :track="item" />
             <CellAlbum :track="item" />
             <CellDuration :track="item" />
             <CellActions :track="item">
               <hr class="dropdown-divider">
+              <DropdownItem :disabled="index === 0" @click="playerStore.moveInQueue(index, index - 1)">
+                Move up
+              </DropdownItem>
+              <DropdownItem :disabled="index === tracks.length - 1" @click="playerStore.moveInQueue(index, index + 1)">
+                Move down
+              </DropdownItem>
               <DropdownItem icon="x" variant="danger" :disabled="index === queueIndex" @click="remove(index)">
                 Remove
               </DropdownItem>
@@ -145,6 +168,8 @@
         playerStore: usePlayerStore(),
         favouriteStore: useFavouriteStore(),
         savePlaylistModalVisible: ref(false),
+        dragIndex: ref(-1),
+        dropIndex: ref(-1),
       }
     },
     computed: {
@@ -180,8 +205,31 @@
       toggleFavourite() {
         if (this.currentTrack) return this.favouriteStore.toggle('track', this.currentTrack.id)
       },
-      dragstart(id: string, event: any) {
+      dragstart(index: number, id: string, event: DragEvent) {
+        if (!event.dataTransfer) return
         event.dataTransfer.setData('application/x-track-id', id)
+        this.dragIndex = index
+      },
+      dragover(index: number, event: DragEvent) {
+        if (this.dragIndex === -1) return
+        event.preventDefault()
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+        this.dropIndex = index
+      },
+      dragleave(event: DragEvent) {
+        if (event.currentTarget instanceof Node && event.relatedTarget instanceof Node &&
+          event.currentTarget.contains(event.relatedTarget)) return
+        this.dropIndex = -1
+      },
+      drop(index: number, event: DragEvent) {
+        if (this.dragIndex === -1) return
+        event.preventDefault()
+        this.playerStore.moveInQueue(this.dragIndex, index)
+        this.endDrag()
+      },
+      endDrag() {
+        this.dragIndex = -1
+        this.dropIndex = -1
       },
       remove(idx: number) {
         return this.playerStore.removeFromQueue(idx)
@@ -196,6 +244,23 @@
   })
 </script>
 <style scoped>
+  .table-numbered td.queue-track-number:first-child {
+    width: 50px;
+    max-width: 50px;
+    white-space: nowrap;
+  }
+  .queue-drag-handle {
+    display: inline-flex;
+    width: 24px;
+    min-height: 24px;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    cursor: grab;
+  }
+  .queue-drag-handle:active { cursor: grabbing; }
+  .queue-drop-before > td { border-top: 2px solid var(--app-accent); }
+  .queue-drop-after > td { border-bottom: 2px solid var(--app-accent); }
   .queue-banner { align-items: flex-start; }
   .queue-banner :deep(.banner-copy) { width: 100%; }
   .queue-banner-track { display: flex; align-items: center; min-height: 184px; margin-top: 12px; }
@@ -209,7 +274,6 @@
   @media (max-width: 575px) {
     .queue-banner-track { min-height: 132px; align-items: flex-start; }
     .queue-banner-details { padding-right: 112px; }
-    .queue-banner-details .text-nowrap { white-space: normal !important; }
   }
 
   .clear-btn {

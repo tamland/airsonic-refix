@@ -1,5 +1,5 @@
 <template>
-  <div :class="['tiles', square ? 'tiles-square' : 'tiles-rect', {'tiles-hs' : allowHScroll}]">
+  <div :class="['tiles', square ? 'tiles-square' : 'tiles-rect', {'tiles-hs': allowHScroll, 'tiles-list': listView}]">
     <slot />
   </div>
 </template>
@@ -10,6 +10,7 @@
     props: {
       square: { type: Boolean, default: false },
       allowHScroll: { type: Boolean, default: false },
+      listView: { type: Boolean, default: false },
     }
   })
 </script>
@@ -42,5 +43,10 @@
 
   .tiles-rect .tile-img {
     padding-bottom: 70%;
+  }
+
+  .tiles.tiles-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
   }
 </style>

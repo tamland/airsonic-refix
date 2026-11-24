@@ -1,10 +1,12 @@
 <template>
-  <Tiles>
+  <Tiles square :list-view="listView">
     <Tile
       v-for="item in items" :key="item.id"
       :to="{name: 'artist', params: { id: item.id } }"
       :title="item.name"
       :image="item.image"
+      overlay-caption
+      tint-artwork
     >
       <template #text>
         <strong>{{ item.albumCount }}</strong> albums
@@ -27,6 +29,7 @@
   export default defineComponent({
     props: {
       items: { type: Array, required: true },
+      listView: { type: Boolean, default: false },
     },
     setup() {
       return {

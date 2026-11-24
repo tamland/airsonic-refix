@@ -18,6 +18,7 @@ export interface Track {
   coverArtId?: string
   url?: string
   track?: number
+  discNumber?: number
   album?: string
   albumId?: string
   artists: {name: string, id: string}[]
@@ -81,10 +82,20 @@ export interface RadioStation {
   url: string
 }
 
-export interface PodcastEpisode {
-  id: string
-  title: string
+export interface PodcastEpisode extends Track {
+  episodeId: string
   description: string
+}
+
+export interface Podcast {
+  id: string
+  name: string
+  description: string
+  image?: string
+  url: string
+  trackCount: number
+  updatedAt?: string
+  tracks: PodcastEpisode[]
 }
 
 export interface Directory {
@@ -446,12 +457,12 @@ export class API {
     return this.fetch('rest/deleteInternetRadioStation', { id: id.replace('radio-', '') })
   }
 
-  async getPodcasts(): Promise<any[]> {
+  async getPodcasts(): Promise<Podcast[]> {
     const response = await this.fetch('rest/getPodcasts')
     return (response?.podcasts?.channel || []).map(this.normalizePodcast, this)
   }
 
-  async getPodcast(id: string): Promise<any> {
+  async getPodcast(id: string): Promise<Podcast> {
     const response = await this.fetch('rest/getPodcasts', { id })
     return this.normalizePodcast(response?.podcasts?.channel[0])
   }
@@ -466,6 +477,10 @@ export class API {
 
   async deletePodcast(id: string): Promise<any> {
     return this.fetch('rest/deletePodcastChannel', { id })
+  }
+
+  async downloadPodcastEpisode(id: string): Promise<void> {
+    await this.fetch('rest/downloadPodcastEpisode', { id })
   }
 
   async getDirectory(path: string): Promise<Directory> {
@@ -565,6 +580,7 @@ export class API {
       duration: item.duration,
       favourite: !!item.starred,
       track: item.track,
+      discNumber: item.discNumber || undefined,
       album: item.album,
       albumId: item.albumId,
       coverArtId: item.coverArt,
@@ -657,7 +673,7 @@ export class API {
     }
   }
 
-  private normalizePodcast(podcast: any): any {
+  private normalizePodcast(podcast: any): Podcast {
     const image = podcast.originalImageUrl
     const episodes = podcast.episode || []
     return {
@@ -668,8 +684,9 @@ export class API {
       url: podcast.url,
       trackCount: episodes.length,
       updatedAt: max(map(episodes, 'publishDate')),
-      tracks: episodes.map((item: any, index: number): Track & PodcastEpisode => ({
+      tracks: episodes.map((item: any, index: number): PodcastEpisode => ({
         id: item.streamId,
+        episodeId: String(item.id),
         title: item.title,
         duration: item.duration,
         favourite: false,

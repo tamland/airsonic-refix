@@ -28,6 +28,8 @@
       <Tiles v-if="items.length > 0" square>
         <Tile v-for="item in sortedItems" :key="item.id"
               :image="item.image"
+              overlay-caption
+              tint-artwork
               :to="{name: 'podcast', params: { id: item.id } }"
               :title="item.name">
           <template #text>
@@ -102,4 +104,7 @@
   .podcast-banner :deep(.banner-copy) { width: 100%; }
   .podcast-banner-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
   .podcast-banner-actions { display: flex; flex: none; align-items: center; }
+  @media (max-width: 767px) {
+    .podcast-banner-controls { flex-wrap: wrap; }
+  }
 </style>

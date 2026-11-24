@@ -102,7 +102,7 @@
 </script>
 
 <style lang="scss">
-  .discover-home { padding: 8px 16px 30px; color: #f6f7ff; }
+  .discover-home { padding: 8px var(--discover-inline-padding, 0px) 30px; color: #f6f7ff; }
   .home-section { margin: 0 0 26px; }
   .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
   .section-heading h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; margin: 0; color: #f5f6ff; }
@@ -146,6 +146,6 @@
     text-decoration: none;
   }
   @media (max-width: 767px) {
-    .discover-home { padding: 8px 0 24px; }
+    .discover-home { padding-bottom: 24px; }
   }
 </style>

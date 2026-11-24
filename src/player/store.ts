@@ -177,6 +177,28 @@ export const usePlayerStore = defineStore('player', {
         this.queueIndex--
       }
     },
+    moveInQueue(from: number, to: number) {
+      if (!this.queue || from === to ||
+        clampQueueIndex(from, this.queue.length) === -1 ||
+        clampQueueIndex(to, this.queue.length) === -1) return
+
+      const queue = [...this.queue]
+      const [track] = queue.splice(from, 1)
+      queue.splice(to, 0, track)
+
+      let index = this.queueIndex
+      if (index === from) {
+        index = to
+      } else if (from < index && index <= to) {
+        index--
+      } else if (to <= index && index < from) {
+        index++
+      }
+
+      this.$patch({ queue, queueIndex: index })
+      const nextUrl = queue[(index + 1) % queue.length].url
+      if (index >= 0 && nextUrl) audio.setBuffer(nextUrl)
+    },
     shuffleQueue() {
       if (this.queue && this.queue.length > 0) {
         this.queue = shuffled(this.queue, this.queueIndex)
@@ -386,9 +408,7 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
       () => playerStore.currentTime,
       () => {
         if (
-          playerStore.track &&
-          playerStore.scrobbled === false &&
-          playerStore.duration > 30 &&
+          playerStore.track && !playerStore.scrobbled && playerStore.duration > 30 &&
           playerStore.currentTime / playerStore.duration > 0.7
         ) {
           const { id, isStream } = playerStore.track

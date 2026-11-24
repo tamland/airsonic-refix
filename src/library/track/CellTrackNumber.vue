@@ -1,5 +1,6 @@
 <template>
   <td>
+    <slot />
     <button>
       <Icon class="icon" :icon="active ? 'pause' :'play'" />
       <span class="number">{{ value || '-' }}</span>

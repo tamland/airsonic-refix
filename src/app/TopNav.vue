@@ -1,5 +1,7 @@
 <template>
   <div class="d-flex align-items-center mb-2">
+    <SearchForm class="top-nav-search flex-grow-1 flex-md-grow-0 me-2" />
+
     <button class="btn navbar-toggler text-white d-md-none me-2" @click="store.showMenu">
       <Icon icon="nav" />
     </button>
@@ -7,8 +9,6 @@
     <div class="d-none d-md-block ms-auto">
       <span v-if="isScanning" class="spinner-border me-2" title="Scanning…" />
     </div>
-
-    <SearchForm class="flex-grow-1 flex-md-grow-0 me-2" />
 
     <template v-if="store.username">
       <Dropdown variant="link" align="end" no-caret toggle-class="px-0">
@@ -192,10 +192,28 @@
   })
 </script>
 <style scoped>
+  .top-nav-search {
+    width: 330px;
+    min-width: 0;
+    margin-inline-start: var(--discover-inline-padding, 0px);
+  }
   .colour-options { min-width: 230px; border-top: 1px solid rgba(220, 228, 255, .1); border-bottom: 1px solid rgba(220, 228, 255, .1); }
   .colour-picker-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem 0; }
   .colour-picker-row label { margin: 0; color: #e1e6f7; font-size: .82rem; }
-  .colour-picker-row input[type="color"] { width: 34px; height: 30px; flex: 0 0 34px; padding: 2px; border: 1px solid rgba(220, 228, 255, .2); border-radius: 8px; background: transparent; cursor: pointer; }
+  .colour-picker-row input[type="color"] {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    padding: 2px;
+    border: 1px solid rgba(220, 228, 255, .2);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .colour-picker-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .colour-picker-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .colour-picker-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
   .artwork-tint-option { display: flex; align-items: center; gap: .55rem; margin: .35rem 0 0; color: #e1e6f7; font-size: .8rem; cursor: pointer; }
   .artwork-tint-option input { accent-color: var(--app-accent); }
   .artwork-tint-control { margin-top: .35rem; color: #d2daef; font-size: .76rem; }

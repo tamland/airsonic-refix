@@ -29,8 +29,8 @@
           <OverflowFade v-if="id !== 'random' && playlist.comment" class="mt-2">
             {{ playlist.comment }}
           </OverflowFade>
-          <div class="text-nowrap mt-3">
-            <b-button variant="light" :disabled="playlist.tracks.length === 0" class="me-2" @click.stop="playOrPause">
+          <div class="banner-actions text-nowrap mt-3">
+            <b-button variant="primary" :disabled="playlist.tracks.length === 0" class="me-2" @click.stop="playOrPause">
               <Icon :icon="isCurrentPlaylistPlaying ? 'pause' : 'play'" /> {{ isCurrentPlaylistPlaying ? 'Pause' : 'Play' }}
             </b-button>
             <b-button variant="transparent" class="me-2" :disabled="playlist.tracks.length === 0" title="Shuffle" @click="shuffleNow">
@@ -66,7 +66,7 @@
       </template>
     </TrackList>
     <EmptyIndicator v-else icon="playlist" label="This playlist is empty" />
-    <EditModal v-model:visible="showEditModal" :item="playlist" centered hide-cancel pill @confirm="updatePlaylist">
+    <EditModal v-model:visible="showEditModal" :item="playlist" @confirm="updatePlaylist">
       <template #title>
         Edit Playlist
       </template>
@@ -203,6 +203,5 @@
   @media (max-width: 575px) {
     .random-playlist-content { min-height: 132px; align-items: flex-start; }
     .random-playlist-details { padding-right: 112px; }
-    .random-playlist-details .text-nowrap { white-space: normal !important; }
   }
 </style>

@@ -17,9 +17,10 @@
             </div>
             <div class="track-artist text-truncate">
               <template v-if="track.artists.length > 0">
-                <span v-for="(artist, index) in track.artists" :key="artist.id">
+                <span v-for="(artist, index) in track.artists" :key="artist.id || index">
                   <span v-if="index > 0">, </span>
-                  <router-link :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
+                  <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
+                  <span v-else>{{ artist.name }}</span>
                 </span>
               </template>
               <span v-else-if="track.album">{{ track.album }}</span>
@@ -49,7 +50,7 @@
           <b-button title="Previous" variant="transparent" :disabled="!track?.url" @click="previous">
             <Icon icon="skip-start" />
           </b-button>
-          <b-button :title="isPlaying ? 'Pause' : 'Play'" variant="transparent" class="btn-play" @click="playPause">
+          <b-button :title="isPlaying ? 'Pause' : 'Play'" aria-keyshortcuts="Space" variant="transparent" class="btn-play" @click="playPause">
             <Icon :icon="isPlaying ? 'pause' : 'play'" />
           </b-button>
           <b-button title="Next" variant="transparent" :disabled="!track?.url" @click="next">
@@ -105,6 +106,7 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
+  import { useEventListener } from '@vueuse/core'
   import ProgressBar from '@/player/ProgressBar.vue'
   import { useFavouriteStore } from '@/library/favourite/store'
   import { formatArtists, formatDuration } from '@/shared/utils'
@@ -115,9 +117,25 @@
       ProgressBar,
     },
     setup() {
+      const playerStore = usePlayerStore()
+
+      useEventListener(document, 'keydown', (event) => {
+        if (event.key !== ' ' || event.defaultPrevented || event.isComposing ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !playerStore.track?.url) return
+
+        const target = event.target
+        if (target instanceof Element && (
+          (target instanceof HTMLElement && target.isContentEditable) ||
+          target.closest('input, textarea, select, button, summary, [role="button"], [role="slider"], [role="menuitem"]')
+        )) return
+
+        event.preventDefault()
+        if (!event.repeat) return playerStore.playPause()
+      })
+
       return {
         favouriteStore: useFavouriteStore(),
-        playerStore: usePlayerStore(),
+        playerStore,
       }
     },
     data() {
@@ -343,16 +361,16 @@
     .queue-button { display: none; }
   }
   @media (max-width: 575px) {
+    .player { max-height: none; }
     .player-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 1px; padding: 7px 9px 9px; }
     .track-info { grid-column: 1; grid-row: 1; }
     .track-title { font-size: .84rem; }
     .track-artist { font-size: .72rem; }
     .track-artwork, .artwork-link { width: 42px; height: 42px; flex-basis: 42px; }
-    .playback-center { grid-column: 1; grid-row: 2; }
+    .playback-center { grid-column: 1 / -1; grid-row: 2; }
     .timeline { gap: 6px; }
     .time-label { min-width: 30px; font-size: .74rem; }
-    .transport-controls { display: none; }
-    .player-extras { grid-column: 2; grid-row: 1 / span 2; }
+    .player-extras { grid-column: 2; grid-row: 1; }
     .volume-control { gap: 3px; }
     .volume-mute-button { width: 30px; }
     .volume-range { width: 54px; }

@@ -10,11 +10,12 @@
           <div class="d-flex flex-wrap align-items-center">
             <div>
               by
-              <span v-for="(artist, index) in album.artists" :key="artist.id">
+              <span v-for="(artist, index) in album.artists" :key="artist.id || index">
                 <span v-if="index > 0">, </span>
-                <router-link :to="{name: 'artist', params: { id: artist.id }}">
+                <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">
                   {{ artist.name }}
                 </router-link>
+                <span v-else>{{ artist.name }}</span>
               </span>
             </div>
 
@@ -49,8 +50,8 @@
             {{ album.description }}
           </OverflowFade>
 
-          <div class="text-nowrap mt-3">
-            <b-button variant="light" class="me-2" @click="playNow">
+          <div class="banner-actions text-nowrap mt-3">
+            <b-button variant="primary" class="me-2" @click="playNow">
               <Icon icon="play" /> Play
             </b-button>
             <b-button variant="transparent" class="me-2" title="Shuffle" @click="shuffleNow">
@@ -73,7 +74,7 @@
     </PageBanner>
     <div class="row">
       <div class="col">
-        <TrackList :tracks="album.tracks" no-album />
+        <TrackList :tracks="tracks" show-disc-headings no-album />
       </div>
     </div>
   </div>
@@ -82,7 +83,7 @@
   import { defineComponent } from 'vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
   import TrackList from '@/library/track/TrackList.vue'
-  import { Album } from '@/shared/api'
+  import { Album, Track } from '@/shared/api'
   import { useFavouriteStore } from '@/library/favourite/store'
   import IconLastFm from '@/shared/components/IconLastFm.vue'
   import IconMusicBrainz from '@/shared/components/IconMusicBrainz.vue'
@@ -112,6 +113,9 @@
       }
     },
     computed: {
+      tracks(): Track[] {
+        return [...(this.album?.tracks ?? [])].sort((a, b) => (a.discNumber ?? 1) - (b.discNumber ?? 1))
+      },
       isFavourite(): boolean {
         return !!this.favouriteStore.albums[this.id]
       },
@@ -121,19 +125,19 @@
     },
     methods: {
       playNow() {
-        return this.playerStore.playNow(this.album!.tracks!)
+        return this.playerStore.playNow(this.tracks)
       },
       shuffleNow() {
-        return this.playerStore.shuffleNow(this.album!.tracks!)
+        return this.playerStore.shuffleNow(this.tracks)
       },
       setNextInQueue() {
         if (this.album) {
-          return this.playerStore.setNextInQueue(this.album.tracks!)
+          return this.playerStore.setNextInQueue(this.tracks)
         }
       },
       addToQueue() {
         if (this.album) {
-          return this.playerStore.addToQueue(this.album.tracks!)
+          return this.playerStore.addToQueue(this.tracks)
         }
       },
       toggleFavourite() {
@@ -155,6 +159,5 @@
   @media (max-width: 575px) {
     .album-banner-content { min-height: 132px; align-items: flex-start; }
     .album-banner-details { padding-right: 112px; }
-    .album-banner-details .text-nowrap { white-space: normal !important; }
   }
 </style>

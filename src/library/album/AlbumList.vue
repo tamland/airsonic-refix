@@ -1,5 +1,5 @@
 <template>
-  <div class="album-carousel" :class="{'is-carousel': carousel}" :style="carousel ? {'--album-carousel-card-size': carouselTileSize} : undefined">
+  <div class="album-carousel" :class="{'is-carousel': carousel, 'album-list-view': listView}" :style="carousel ? {'--album-carousel-card-size': carouselTileSize, '--album-carousel-edge': carouselEdgeSize} : undefined">
     <div
       ref="carouselViewport"
       class="album-carousel-viewport"
@@ -10,10 +10,12 @@
       @dragstart="preventNativeDragForCarousel"
       @wheel="handleCarouselWheel"
     >
-      <Tiles square :allow-h-scroll="carousel || allowHScroll">
+      <Tiles square :allow-h-scroll="carousel || allowHScroll" :list-view="listView">
         <Tile
           v-for="(item, displayIndex) in carouselItems" :key="carousel ? `${displayIndex}-${item.id}` : item.id"
           class="album-tile"
+          overlay-caption
+          tint-artwork
           :to="{name: 'album', params: { id: item.id } }"
           :title="item.name"
           :image="item.image"
@@ -81,6 +83,7 @@
       items: { type: Array, required: true },
       allowHScroll: { type: Boolean, default: false },
       carousel: { type: Boolean, default: false },
+      listView: { type: Boolean, default: false },
       positionKey: { type: String, default: '' },
     },
     setup() {
@@ -95,6 +98,8 @@
         canScrollForward: false,
         initialPositioned: false,
         carouselTileSize: '200px',
+        carouselEdgeSize: '0px',
+        carouselResizeObserver: null as ResizeObserver | null,
         dragStartX: 0,
         dragScrollLeft: 0,
         dragVelocity: 0,
@@ -126,7 +131,7 @@
       items() {
         this.$nextTick(() => {
           this.updateCarouselControls()
-          this.$nextTick(this.centerInitialAlbum)
+          this.$nextTick(this.positionInitialAlbum)
         })
       }
     },
@@ -134,15 +139,18 @@
       this.$nextTick(() => {
         this.updateCarouselControls()
         this.$nextTick(() => {
-          if (!this.restoreCarouselPosition()) this.centerInitialAlbum()
+          if (!this.restoreCarouselPosition()) this.positionInitialAlbum()
         })
       })
-      window.addEventListener('resize', this.updateCarouselControls)
+      if (this.carousel) {
+        this.carouselResizeObserver = new ResizeObserver(this.updateCarouselControls)
+        this.carouselResizeObserver.observe(this.$refs.carouselViewport as HTMLElement)
+      }
     },
     activated() {
       this.$nextTick(() => {
         this.updateCarouselControls()
-        if (!this.initialPositioned && !this.restoreCarouselPosition()) this.centerInitialAlbum()
+        if (!this.initialPositioned && !this.restoreCarouselPosition()) this.positionInitialAlbum()
       })
     },
     beforeUnmount() {
@@ -150,7 +158,7 @@
       window.cancelAnimationFrame(this.momentumFrame)
       window.cancelAnimationFrame(this.scrollAnimationFrame)
       this.stopCarouselDrag()
-      window.removeEventListener('resize', this.updateCarouselControls)
+      this.carouselResizeObserver?.disconnect()
     },
     methods: {
       scrollCarousel(direction: number) {
@@ -161,13 +169,9 @@
         if (!tile) return
         const gap = parseFloat(window.getComputedStyle(grid!).columnGap) || 0
         const stride = tile.offsetWidth + gap
-        const sidePadding = Math.max(0, (viewport.clientWidth - tile.offsetWidth) / 2)
-        const tiles = Array.from(grid!.querySelectorAll<HTMLElement>('.tile.album-tile'))
-        const currentIndex = Math.round((viewport.scrollLeft + viewport.clientWidth / 2 - sidePadding - tile.offsetWidth / 2) / stride)
-        const nextTile = tiles[currentIndex + direction]
-        if (!nextTile) return
-        const targetScroll = sidePadding + (currentIndex + direction) * stride + tile.offsetWidth / 2 - viewport.clientWidth / 2
-        this.queueCarouselScroll(targetScroll - (this.scrollTarget ?? viewport.scrollLeft))
+        const scroll = this.scrollTarget ?? viewport.scrollLeft
+        const targetScroll = (Math.round(scroll / stride) + direction) * stride
+        this.queueCarouselScroll(targetScroll - scroll)
       },
       handleCarouselWheel(event: WheelEvent) {
         if (!this.carousel || !event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
@@ -212,16 +216,17 @@
       },
       updateCarouselControls() {
         const viewport = this.$refs.carouselViewport as HTMLElement
-        if (!viewport || !this.carousel) return
+        if (!viewport || !this.carousel || viewport.clientWidth === 0) return
         const grid = viewport.querySelector('.tiles')
         if (!grid) return
-        const pageGap = viewport.clientWidth <= 442 ? 8 : 12
         const carouselGap = parseFloat(window.getComputedStyle(grid).columnGap) || 0
-        const minWidth = Math.min(viewport.clientWidth / 3, 200)
-        const columns = Math.max(1, Math.floor((viewport.clientWidth + pageGap) / (minWidth + pageGap)))
-        const width = (viewport.clientWidth - pageGap * (columns - 1)) / columns
-        const cardWidth = `${width}px`
-        if (this.carouselTileSize !== cardWidth) this.carouselTileSize = cardWidth
+        const edge = Math.min(viewport.clientWidth * 0.18, 150)
+        const frontWidth = viewport.clientWidth - 2 * edge
+        const minWidth = Math.min(frontWidth / 3, 200)
+        const columns = Math.max(1, Math.floor((frontWidth + carouselGap) / (minWidth + carouselGap)))
+        const width = Math.floor((frontWidth - carouselGap * (columns - 1)) / columns)
+        this.carouselTileSize = `${width}px`
+        this.carouselEdgeSize = `${edge}px`
 
         const firstTile = grid.querySelector<HTMLElement>('.tile.album-tile')
         const stride = firstTile
@@ -243,7 +248,16 @@
         this.canScrollForward = this.carousel
           ? this.items.length > 1
           : viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 2
-        this.updateCoverFlowTiles(viewport, width, carouselGap)
+        const center = viewport.scrollLeft + viewport.clientWidth / 2
+        grid.querySelectorAll<HTMLElement>('.tile.album-tile').forEach((tile, index) => {
+          const offset = edge + index * (width + carouselGap) + width / 2 - center
+          const distance = Math.max(0, (Math.abs(offset) - (frontWidth - width) / 2) / (width + carouselGap))
+          const shift = -Math.sign(offset) * Math.min(width * 1.5, distance * width * 0.48)
+          tile.style.setProperty('--coverflow-x', shift + 'px')
+          tile.style.setProperty('--coverflow-depth', Math.max(-140, -95 * distance) + 'px')
+          tile.style.setProperty('--coverflow-scale', String(Math.max(0.58, 1 - distance * 0.09)))
+          tile.style.zIndex = String(Math.round(100 - distance * 10))
+        })
         this.saveCarouselPosition()
       },
       saveCarouselPosition() {
@@ -273,7 +287,7 @@
         this.updateCarouselControls()
         return true
       },
-      centerInitialAlbum() {
+      positionInitialAlbum() {
         if (!this.carousel || this.initialPositioned || this.items.length === 0) return
         const viewport = this.$refs.carouselViewport as HTMLElement
         const grid = viewport?.querySelector('.tiles')
@@ -281,36 +295,10 @@
 
         const cardWidth = parseFloat(this.carouselTileSize)
         const gap = parseFloat(window.getComputedStyle(grid).columnGap) || 0
-        const sidePadding = Math.max(0, (viewport.clientWidth - cardWidth) / 2)
-        const index = Math.floor(this.carouselCopies / 2) * this.items.length + Math.min(2, this.items.length - 1)
-        const center = sidePadding + index * (cardWidth + gap) + cardWidth / 2
-        viewport.scrollLeft = Math.max(0, center - viewport.clientWidth / 2)
+        const index = Math.floor(this.carouselCopies / 2) * this.items.length
+        viewport.scrollLeft = index * (cardWidth + gap)
         this.initialPositioned = true
         this.updateCarouselControls()
-      },
-      updateCoverFlowTiles(viewport: HTMLElement, cardWidth: number, gap: number) {
-        const tiles = viewport.querySelectorAll<HTMLElement>('.tile.album-tile')
-        const center = viewport.scrollLeft + viewport.clientWidth / 2
-        const sidePadding = Math.max(0, (viewport.clientWidth - cardWidth) / 2)
-        const stride = cardWidth + gap
-
-        tiles.forEach((tile, index) => {
-          const tileCenter = sidePadding + index * stride + cardWidth / 2
-          const offset = (tileCenter - center) / stride
-          const distance = Math.abs(offset)
-          const scale = Math.max(0.58, 1.1 - distance * 0.09)
-          const depth = Math.max(-140, 65 - distance * 95)
-          const opacity = Math.max(0.18, 1 - Math.max(0, distance - 1.2) * 0.4)
-          const compression = Math.min(360, Math.max(0, distance - 1) * 90)
-          const horizontalOffset = -Math.sign(offset) * compression
-
-          tile.style.setProperty('--coverflow-angle', '0deg')
-          tile.style.setProperty('--coverflow-x', `${horizontalOffset}px`)
-          tile.style.setProperty('--coverflow-scale', String(scale))
-          tile.style.setProperty('--coverflow-depth', `${depth}px`)
-          tile.style.setProperty('--coverflow-opacity', String(opacity))
-          tile.style.zIndex = String(Math.round(100 - distance * 10))
-        })
       },
       startCarouselDrag(event: MouseEvent) {
         if (!this.carousel || event.button !== 0 || (event.target as HTMLElement).closest('button')) return
@@ -420,28 +408,22 @@
     cursor: grab;
   }
   .album-carousel-viewport.is-pointer-dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
+  .album-list-view .album-carousel-viewport { overflow: visible; cursor: auto; }
   .album-carousel-viewport::-webkit-scrollbar { display: none; }
   .album-carousel.is-carousel .tiles-hs {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: var(--album-carousel-card-size, 200px);
     overflow: visible;
-    gap: 0;
-    transform-style: preserve-3d;
   }
   .album-carousel.is-carousel .album-carousel-viewport {
-    padding: 22px calc((100% - var(--album-carousel-card-size, 200px)) / 2) 54px;
-    perspective: 1100px;
-    perspective-origin: center 42%;
+    padding: 22px var(--album-carousel-edge) 54px;
     background: linear-gradient(180deg, transparent 68%, rgba(225, 232, 255, .045) 82%, transparent 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--album-carousel-edge), #000 calc(100% - var(--album-carousel-edge)), transparent);
   }
   .album-carousel.is-carousel .tile.album-tile {
     overflow: visible;
-    opacity: var(--coverflow-opacity, 1);
-    transform: perspective(1100px) translateX(var(--coverflow-x, 0px)) translateZ(var(--coverflow-depth, 0px)) rotateY(var(--coverflow-angle, 0deg)) scale(var(--coverflow-scale, 1));
-    transform-origin: center center;
+    transform: perspective(1100px) translateX(var(--coverflow-x, 0px)) translateZ(var(--coverflow-depth, 0px)) scale(var(--coverflow-scale, 1));
     transition: box-shadow .28s ease;
   }
   .album-carousel.is-carousel .tile.album-tile .tile-img {
@@ -453,7 +435,6 @@
     border-radius: 0 0 16px 16px;
   }
   .album-carousel.is-carousel .tile.album-tile:hover {
-    transform: perspective(1100px) translateX(var(--coverflow-x, 0px)) translateZ(calc(var(--coverflow-depth, 0px) + 20px)) rotateY(var(--coverflow-angle, 0deg)) scale(var(--coverflow-scale, 1));
     box-shadow: 0 15px 28px rgba(3, 8, 22, .4);
   }
   .album-carousel-arrow {
@@ -480,7 +461,6 @@
   .album-carousel-back .icon { transform: rotate(180deg); }
   .album-carousel-forward { right: 8px; }
   @media (max-width: 767px) {
-    .album-carousel.is-carousel .tiles-hs { grid-auto-columns: var(--album-carousel-card-size, 200px); gap: 0; }
     .album-carousel-arrow { width: 36px; height: 36px; margin-top: -18px; }
     .album-carousel-back { left: 4px; }
     .album-carousel-forward { right: 4px; }

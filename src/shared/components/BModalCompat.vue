@@ -2,14 +2,22 @@
   <BModal
     :model-value="modalVisible"
     v-bind="$attrs"
+    centered
+    ok-only
+    header-class="app-modal-header"
+    header-close-class="app-modal-close"
+    header-close-variant="transparent"
+    footer-class="app-modal-footer"
+    ok-class="app-modal-action"
     @update:model-value="updateVisible"
     @ok="$emit('ok', $event)"
   >
-    <template v-if="$slots['modal-header']" #header="slotProps">
-      <slot name="modal-header" v-bind="slotProps" />
+    <template v-if="$slots.title" #title>
+      <slot name="title" />
     </template>
-    <template v-if="$slots['modal-ok']" #ok="slotProps">
-      <slot name="modal-ok" v-bind="slotProps" />
+    <template #header-close>
+      <Icon icon="x" />
+      <span class="visually-hidden">Close</span>
     </template>
     <slot />
   </BModal>

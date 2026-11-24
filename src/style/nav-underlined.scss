@@ -11,36 +11,44 @@ ul.nav-underlined {
   li {
     display: block;
     flex: 0 0 auto;
-    a {
-      display: block;
-      padding: .45rem 1rem;
-      border: 1px solid rgba(214, 224, 255, .07);
-      border-radius: 999px;
-      color: #cbd3eb;
-      background: rgba(188, 203, 242, .09);
-      font-size: .86rem;
-      font-weight: 500;
-      text-transform: capitalize;
-      transition: color .18s ease, background .18s ease, border-color .18s ease;
-    }
-    a:hover, a:focus {
-      text-decoration: none;
-      color: white;
-      border-color: rgba(214, 224, 255, .16);
-      background: rgba(188, 203, 242, .16);
-    }
-    a.active, a.router-link-active {
-      color: white;
-      border-color: rgba(var(--app-accent-rgb), .42);
-      background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .4), rgba(var(--app-accent-rgb), .19));
-      box-shadow: 0 4px 14px rgba(var(--app-accent-rgb), .14), inset 0 1px 0 rgba(255,255,255,.19);
-      backdrop-filter: blur(14px) saturate(145%);
-      -webkit-backdrop-filter: blur(14px) saturate(145%);
-    }
-    a.active:hover, a.router-link-active:hover {
-      color: white;
-      background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .48), rgba(var(--app-accent-rgb), .25));
-    }
+  }
+}
+
+ul.nav-underlined li a {
+  display: block;
+}
+
+ul.nav-underlined li a,
+.nav-pill {
+  padding: .45rem 1rem;
+  border: 1px solid rgba(214, 224, 255, .07);
+  border-radius: 999px;
+  color: #cbd3eb;
+  background: rgba(188, 203, 242, .09);
+  font-size: .86rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
+
+  &:hover, &:focus {
+  text-decoration: none;
+  color: white;
+  border-color: rgba(214, 224, 255, .16);
+  background: rgba(188, 203, 242, .16);
+  }
+
+  &.active, &.router-link-active, &[aria-checked='true'] {
+    color: white;
+    border-color: rgba(var(--app-accent-rgb), .42);
+    background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .4), rgba(var(--app-accent-rgb), .19));
+    box-shadow: 0 4px 14px rgba(var(--app-accent-rgb), .14), inset 0 1px 0 rgba(255,255,255,.19);
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+  }
+
+  &.active:hover, &.router-link-active:hover, &[aria-checked='true']:hover {
+    color: white;
+    background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .48), rgba(var(--app-accent-rgb), .25));
   }
 }
 

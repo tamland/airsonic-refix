@@ -1,11 +1,5 @@
 <template>
-  <b-modal :visible="visible" @ok="confirm" @change="change">
-    <template #modal-header>
-      <h5 class="modal-title">
-        Add podcast
-      </h5>
-      <button class="btn-close" @click="change" />
-    </template>
+  <b-modal :visible="visible" title="Add podcast" ok-title="Add" @ok="confirm" @change="change">
     <div class="mb-3">
       <label class="form-label">URL</label>
       <input v-model="url" class="form-control" type="text" :class="{'is-invalid': hasError}">
@@ -13,9 +7,6 @@
         Required
       </div>
     </div>
-    <template #modal-ok>
-      Add
-    </template>
   </b-modal>
 </template>
 <script lang="ts">

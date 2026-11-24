@@ -1,5 +1,5 @@
 <template>
-  <b-modal size="lg" hide-header hide-footer :visible="visible" @change="$emit('close')">
+  <b-modal size="lg" title="About" no-footer :visible="visible" @change="$emit('close')">
     <div style="width: 200px" class="mx-auto mb-3">
       <Logo />
     </div>
@@ -27,11 +27,6 @@
           OpenSubsonic extensions: {{ auth.serverInfo?.extensions?.join(", ") }}
         </div>
       </div>
-    </div>
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-secondary" @click="$emit('close')">
-        Close
-      </button>
     </div>
   </b-modal>
 </template>

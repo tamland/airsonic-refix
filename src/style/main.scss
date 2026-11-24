@@ -179,6 +179,8 @@ body { background-color: var(--app-background); }
   --bs-btn-hover-border-color: var(--app-accent-dark);
   --bs-btn-active-bg: var(--app-accent-dark);
   --bs-btn-active-border-color: var(--app-accent-dark);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
 }
 
 .page-content .btn:not(.btn-play) {
@@ -191,8 +193,7 @@ body { background-color: var(--app-background); }
 
 .page-content .btn > .icon { flex: 0 0 auto; margin: 0; }
 
-.page-content .btn-transparent,
-.page-content .btn-link {
+.page-content :is(.btn-transparent, .btn-link):not(.overflow-menu-toggle) {
   border: 1px solid rgba(218, 227, 255, .13) !important;
   border-radius: 999px !important;
   color: #e4e9fb !important;
@@ -204,67 +205,67 @@ body { background-color: var(--app-background); }
   transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
-.page-content .btn-transparent:hover,
-.page-content .btn-transparent:focus-visible,
-.page-content .btn-link:hover,
-.page-content .btn-link:focus-visible {
+.page-content :is(.btn-transparent, .btn-link):not(.overflow-menu-toggle):is(:hover, :focus-visible) {
   border-color: rgba(224, 232, 255, .25) !important;
   color: #fff !important;
   background: linear-gradient(145deg, rgba(224, 232, 255, .2), rgba(184, 199, 238, .11)) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 6px 16px rgba(4, 9, 24, .2);
 }
 
-.modal .modal-footer .btn {
+.app-modal-header {
+  position: relative;
+  padding-right: calc(var(--bs-modal-header-padding-x) + 42px);
+}
+
+.app-modal-header .app-modal-close {
+  position: absolute;
+  top: var(--bs-modal-header-padding-y);
+  right: var(--bs-modal-header-padding-x);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .45rem;
-  border-radius: 999px !important;
-  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-
-.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger) {
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid rgba(218, 227, 255, .13) !important;
-  color: #e4e9fb !important;
+  border-radius: 999px !important;
   background: linear-gradient(145deg, rgba(224, 232, 255, .13), rgba(184, 199, 238, .055)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 4px 12px rgba(4,9,24,.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 4px 12px rgba(4, 9, 24, .12);
   backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
 }
 
-.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger):hover,
-.modal .modal-footer .btn:not(.btn-primary):not(.btn-danger):focus-visible {
+.app-modal-close:hover,
+.app-modal-close:focus-visible {
   border-color: rgba(224, 232, 255, .25) !important;
   color: #fff !important;
-  background: linear-gradient(145deg, rgba(224, 232, 255, .2), rgba(184, 199, 238, .11)) !important;
 }
 
-.modal .modal-footer .btn-primary {
-  border: 1px solid color-mix(in srgb, var(--app-accent) 72%, white) !important;
-  color: #fff !important;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--app-accent) 82%, white), var(--app-accent-dark)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 5px 14px rgba(4,9,24,.2);
-  backdrop-filter: blur(12px) saturate(135%);
+.modal-body:has(+ .app-modal-footer) {
+  padding-bottom: 0;
 }
 
-.page-content .btn.overflow-menu-toggle {
+.app-modal-footer {
+  padding: 0 var(--bs-modal-padding) var(--bs-modal-padding);
+  border-top: 0;
+}
+
+.modal .app-modal-action {
+  margin: 0;
+  border-radius: 999px;
+  padding-inline: 1.25rem;
+}
+
+.btn.overflow-menu-toggle {
   border-color: transparent !important;
   border-radius: 0 !important;
+  color: inherit;
   background: transparent !important;
   box-shadow: none !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
-.page-content .btn.overflow-menu-toggle:hover,
-.page-content .btn.overflow-menu-toggle:focus-visible,
-.page-content .btn.overflow-menu-toggle:active,
-.page-content .dropdown.is-open > .btn.overflow-menu-toggle {
-  border-color: transparent !important;
-  color: inherit !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
+.btn.overflow-menu-toggle:focus-visible {
+  outline: 2px solid var(--app-accent-soft);
+  outline-offset: 2px;
 }
 
 // Shared type rhythm for the music library and its controls.
