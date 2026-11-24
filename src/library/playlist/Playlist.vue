@@ -1,24 +1,20 @@
 <template>
   <ContentLoader v-slot :loading="playlist == null">
     <PageBanner
-      class="random-playlist-banner"
+      class="artwork-banner"
       :title="playlist.name"
       :eyebrow="id === 'random' ? 'RANDOM PLAYLIST' : 'PLAYLIST'"
     >
-      <div class="random-playlist-content">
-        <div v-if="bannerImage" class="random-playlist-artwork">
+      <div class="artwork-banner-content">
+        <div v-if="bannerImage" class="artwork-banner-artwork">
           <img :src="bannerImage" :alt="playlist.name">
-          <span class="random-playlist-artwork-tint" />
+          <span class="artwork-banner-artwork-tint" />
         </div>
-        <div class="random-playlist-details">
-          <div class="d-flex flex-wrap align-items-center">
-            <strong>{{ playlist.trackCount }}</strong>&nbsp;tracks
-            <span class="mx-2">·</span>
-            <strong>{{ formatDuration(playlist.duration) }}</strong>
-            <template v-if="playlist.isPublic">
-              <span class="mx-2">·</span>
-              <span class="badge bg-secondary rounded-pill">Public</span>
-            </template>
+        <div class="artwork-banner-details artwork-banner-details-bottom">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="artwork-banner-pill">{{ playlist.trackCount }} tracks</span>
+            <span class="artwork-banner-pill">{{ formatDuration(playlist.duration) }}</span>
+            <span v-if="playlist.isPublic" class="artwork-banner-pill">Public</span>
           </div>
           <div v-if="id === 'random' && playlist.tracks[0]" class="mt-2">
             {{ playlist.tracks[0].title }}
@@ -29,7 +25,7 @@
           <OverflowFade v-if="id !== 'random' && playlist.comment" class="mt-2">
             {{ playlist.comment }}
           </OverflowFade>
-          <div class="banner-actions text-nowrap mt-3">
+          <div class="banner-actions text-nowrap">
             <b-button variant="primary" :disabled="playlist.tracks.length === 0" class="me-2" @click.stop="playOrPause">
               <Icon :icon="isCurrentPlaylistPlaying ? 'pause' : 'play'" /> {{ isCurrentPlaylistPlaying ? 'Pause' : 'Play' }}
             </b-button>
@@ -57,7 +53,8 @@
           </div>
         </div>
       </div>
-    </PageBanner>    <TrackList v-if="playlist.tracks.length > 0" :tracks="playlist.tracks" class="mt-3">
+    </PageBanner>
+    <TrackList v-if="playlist.tracks.length > 0" :tracks="playlist.tracks" class="mt-3">
       <template #context-menu="{index}">
         <hr class="dropdown-divider">
         <DropdownItem icon="x" variant="danger" :disabled="playlist.isReadOnly" @click="removeTrack(index)">
@@ -154,18 +151,19 @@
       }
     },
     methods: {
-      playOrPause() {
-        if (this.isCurrentPlaylist) return this.playerStore.playPause()
-        return this.id === 'random' ? this.playRandomNow() : this.playNow()
-      },
-      playNow() {
-        return this.playerStore.playNow(this.playlist.tracks)
-      },
-      playRandomNow() {
-        const tracks = this.playlist?.tracks?.filter((track: any) => track.url && !track.isUnavailable) || []
+      async playOrPause() {
+        if (this.isCurrentPlaylistPlaying) return this.playerStore.pause()
+        const playlistTracks: import('@/shared/api').Track[] = this.playlist.tracks
+        const tracks = this.id === 'random'
+          ? playlistTracks.filter(track => track.url && !track.isUnavailable)
+          : playlistTracks
         if (tracks.length === 0) return
-        this.playerStore.setShuffle(false)
-        return this.playerStore.playTrackList(tracks, 0)
+        if (this.isCurrentPlaylist) {
+          await this.playerStore.resume()
+        } else {
+          await this.playerStore.playNow(tracks)
+        }
+        return this.$router.push({ name: 'queue' })
       },
       shuffleNow() {
         return this.playerStore.shuffleNow(this.playlist.tracks)
@@ -184,24 +182,10 @@
       },
       deletePlaylist() {
         return this.playlistStore.delete(this.id).then(() => {
-          this.$router.replace({ name: 'playlists' })
+          this.$router.replace({ name: 'playlists-default' })
         })
       },
     }
   })
 </script>
-<style scoped>
-  .random-playlist-banner { align-items: flex-start; z-index: 10; overflow: visible; }
-  .random-playlist-banner :deep(.banner-copy) { width: 100%; }
-  .random-playlist-content { display: flex; align-items: center; min-height: 184px; margin-top: 12px; }
-  .random-playlist-artwork { position: absolute; z-index: 1; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
-  .random-playlist-artwork::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 27, 53, .98) 0%, rgba(17, 27, 53, .82) 20%, rgba(17, 27, 53, .34) 56%, transparent 100%); pointer-events: none; }
-  .random-playlist-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .random-playlist-artwork-tint { position: absolute; inset: 0; background: var(--app-accent); opacity: var(--app-artwork-tint-opacity); mix-blend-mode: color; pointer-events: none; transition: opacity .2s ease; }
-  .random-playlist-artwork:hover .random-playlist-artwork-tint { opacity: 0; }
-  .random-playlist-details { position: relative; z-index: 3; min-width: 0; padding-right: min(26vw, 270px); }
-  @media (max-width: 575px) {
-    .random-playlist-content { min-height: 132px; align-items: flex-start; }
-    .random-playlist-details { padding-right: 112px; }
-  }
-</style>
+<style scoped src="@/shared/components/artwork-banner.css"></style>

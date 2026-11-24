@@ -1,9 +1,9 @@
 <template>
   <BApp>
     <component :is="layout">
-      <router-view v-slot="{ Component }">
-        <keep-alive max="3">
-          <component :is="Component" :key="$route.fullPath" />
+      <router-view v-slot="{ Component, route }">
+        <keep-alive max="3" exclude="AlbumDetails">
+          <component :is="Component" :key="route.fullPath" />
         </keep-alive>
       </router-view>
     </component>

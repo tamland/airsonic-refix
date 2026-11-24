@@ -11,44 +11,53 @@
       @wheel="handleCarouselWheel"
     >
       <Tiles square :allow-h-scroll="carousel || allowHScroll" :list-view="listView">
-        <Tile
-          v-for="(item, displayIndex) in carouselItems" :key="carousel ? `${displayIndex}-${item.id}` : item.id"
-          class="album-tile"
-          overlay-caption
-          tint-artwork
-          :to="{name: 'album', params: { id: item.id } }"
-          :title="item.name"
-          :image="item.image"
-          :draggable="!carousel && !allowHScroll" @dragstart="dragstart(item.id, $event)"
+        <div
+          v-for="(item, displayIndex) in carouselItems"
+          :key="carousel ? `${displayIndex}-${item.id}` : item.id"
+          :class="{ 'album-list-cell': $slots['tile-heading'] }"
+          class="album-list-tile-wrapper"
         >
-          <template #text>
-            <slot name="text" v-bind="item">
-              <template v-for="(artist, index) in item.artists" :key="artist.id || artist.name">
-                <span v-if="index > 0" class="text-muted">, </span>
-                <span class="text-muted">
-                  {{ artist.name }}
-                </span>
-              </template>
-            </slot>
-          </template>
-          <template #context-menu>
-            <DropdownItem icon="play" @click="playNow(item.id)">
-              Play
-            </DropdownItem>
-            <DropdownItem icon="plus" @click="playNext(item.id)">
-              Play next
-            </DropdownItem>
-            <DropdownItem icon="plus" @click="playLater(item.id)">
-              Add to queue
-            </DropdownItem>
-            <DropdownItem
-              :icon="favourites[item.id] ? 'heart-fill' : 'heart'"
-              @click="toggleFavourite(item.id)"
-            >
-              Favourite
-            </DropdownItem>
-          </template>
-        </Tile>
+          <slot name="tile-heading" :item="item" :index="displayIndex" />
+          <Tile
+            class="album-tile"
+            overlay-caption
+            tint-artwork
+            :to="{name: 'album', params: { id: item.id } }"
+            :title="item.name"
+            :image="item.image"
+            :draggable="!carousel && !allowHScroll" @dragstart="dragstart(item.id, $event)"
+          >
+            <template #text>
+              <slot name="text" v-bind="item">
+                <template v-if="!hideArtist">
+                  <template v-for="(artist, index) in item.artists" :key="artist.id || artist.name">
+                    <span v-if="index > 0" class="text-muted">, </span>
+                    <span class="text-muted">
+                      {{ artist.name }}
+                    </span>
+                  </template>
+                </template>
+              </slot>
+            </template>
+            <template #context-menu>
+              <DropdownItem icon="play" @click="playNow(item.id)">
+                Play
+              </DropdownItem>
+              <DropdownItem icon="plus" @click="playNext(item.id)">
+                Play next
+              </DropdownItem>
+              <DropdownItem icon="plus" @click="playLater(item.id)">
+                Add to queue
+              </DropdownItem>
+              <DropdownItem
+                :icon="favourites[item.id] ? 'heart-fill' : 'heart'"
+                @click="toggleFavourite(item.id)"
+              >
+                Favourite
+              </DropdownItem>
+            </template>
+          </Tile>
+        </div>
       </Tiles>
     </div>
     <button
@@ -84,6 +93,7 @@
       allowHScroll: { type: Boolean, default: false },
       carousel: { type: Boolean, default: false },
       listView: { type: Boolean, default: false },
+      hideArtist: { type: Boolean, default: false },
       positionKey: { type: String, default: '' },
     },
     setup() {
@@ -397,6 +407,8 @@
   })
 </script>
 <style>
+  .album-list-tile-wrapper:not(.album-list-cell) { display: contents; }
+  .album-list-cell { min-width: 0; }
   .album-carousel { position: relative; min-width: 0; }
   .album-carousel-viewport {
     overflow-x: auto;

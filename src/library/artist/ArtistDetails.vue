@@ -1,56 +1,52 @@
 <template>
   <ContentLoader v-slot :loading="item == null">
-    <PageBanner :title="item.name" eyebrow="ARTIST" />
-    <Hero :image="item.image">
-      <small>Artist</small>
-      <div class="d-flex flex-wrap align-items-center">
-        <span class="text-nowrap">
-          <strong>{{ item.albumCount }}</strong> albums
-        </span>
-        <span class="mx-2">•</span>
-        <span class="text-nowrap">
-          <strong>{{ item.trackCount }}</strong> tracks
-        </span>
-
-        <template v-if="item.genres.length > 0">
-          <span class="mx-2">•</span>
-          <span v-for="({ name: genre }, index) in item.genres" :key="genre">
-            <span v-if="index > 0">, </span>
-            <router-link :to="{name: 'genre', params: { id: genre }}">
+    <PageBanner class="artwork-banner" :title="item.name" eyebrow="ARTIST">
+      <div class="artwork-banner-content">
+        <div v-if="item.image" class="artwork-banner-artwork">
+          <img :src="item.image" :alt="item.name">
+          <span class="artwork-banner-artwork-tint" />
+        </div>
+        <div class="artwork-banner-details">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <router-link
+              v-for="{ name: genre } in item.genres"
+              :key="genre"
+              class="artwork-banner-pill artwork-banner-genre"
+              :to="{name: 'genre', params: { id: genre }}"
+            >
               {{ genre }}
             </router-link>
-          </span>
-        </template>
+            <span class="artwork-banner-pill">{{ item.albumCount }} albums</span>
+            <span class="artwork-banner-pill">{{ item.trackCount }} tracks</span>
+          </div>
 
-        <template v-if="item.lastFmUrl || item.musicBrainzUrl">
-          <span class="mx-2">•</span>
-          <div class="d-flex flex-nowrap">
-            <ExternalLink v-if="item.lastFmUrl" :href="item.lastFmUrl" class="btn btn-link p-0 me-2" title="Last.fm">
+          <div v-if="item.lastFmUrl || item.musicBrainzUrl" class="d-flex gap-2 mt-2">
+            <ExternalLink v-if="item.lastFmUrl" :href="item.lastFmUrl" class="btn btn-link p-0" title="Last.fm">
               <IconLastFm />
             </ExternalLink>
-            <ExternalLink v-if="item.musicBrainzUrl" :href="item.musicBrainzUrl" class="btn btn-link me-2 p-0" title="MusicBrainz">
+            <ExternalLink v-if="item.musicBrainzUrl" :href="item.musicBrainzUrl" class="btn btn-link p-0" title="MusicBrainz">
               <IconMusicBrainz />
             </ExternalLink>
           </div>
-        </template>
-      </div>
 
-      <OverflowFade v-if="item.description" class="mt-3">
-        {{ item.description }}
-      </OverflowFade>
+          <OverflowFade v-if="item.description" class="mt-3">
+            {{ item.description }}
+          </OverflowFade>
 
-      <div class="text-nowrap mt-3">
-        <b-button variant="light" :disabled="item.topTracks.length === 0" class="me-2" @click="playNow">
-          <Icon icon="play" /> Play
-        </b-button>
-        <b-button variant="transparent" :disabled="item.topTracks.length === 0" class="me-2" title="Shuffle" @click="shuffleNow">
-          <Icon icon="shuffle" />
-        </b-button>
-        <b-button variant="transparent" class="me-2" title="Favourite" @click="toggleFavourite">
-          <Icon :icon="isFavourite ? 'heart-fill' : 'heart'" />
-        </b-button>
+          <div class="banner-actions text-nowrap">
+            <b-button variant="primary" :disabled="item.topTracks.length === 0" class="me-2" @click="playNow">
+              <Icon icon="play" /> Play
+            </b-button>
+            <b-button variant="transparent" :disabled="item.topTracks.length === 0" class="me-2" title="Shuffle" @click="shuffleNow">
+              <Icon icon="shuffle" />
+            </b-button>
+            <b-button variant="transparent" class="me-2" title="Favourite" @click="toggleFavourite">
+              <Icon :icon="isFavourite ? 'heart-fill' : 'heart'" />
+            </b-button>
+          </div>
+        </div>
       </div>
-    </Hero>
+    </PageBanner>
 
     <template v-if="item.topTracks.length > 0">
       <div class="d-flex justify-content-between mt-5 mb-2">
@@ -64,21 +60,20 @@
       <TrackList :tracks="item.topTracks" no-artist />
     </template>
 
-    <template v-for="({ releaseType, albums: releaseTypeAlbums }) in albums" :key="releaseType">
-      <div class="d-flex justify-content-between mt-5 mb-2">
-        <h3 class="my-0">
-          {{ formatReleaseType(releaseType) }}
-        </h3>
-        <b-button variant="link" class="p-0" @click="toggleAlbumSortOrder">
-          <Icon icon="arrow-up-down" />
-        </b-button>
-      </div>
-      <AlbumList :items="releaseTypeAlbums">
-        <template #text="{ year }">
-          {{ year || 'Unknown' }}
+    <section v-for="{ releaseType, albums } in albumSections" :key="releaseType" class="album-timeline mt-5">
+      <h3 class="mb-3">
+        {{ formatReleaseType(releaseType) }}
+      </h3>
+      <AlbumList :items="albums" hide-artist>
+        <template #tile-heading="{ item: album, index }">
+          <div class="album-timeline-date">
+            <h4 v-if="index === 0 || releaseYear(album) !== releaseYear(albums[index - 1])">
+              {{ releaseYear(album) || 'Unknown year' }}
+            </h4>
+          </div>
         </template>
       </AlbumList>
-    </template>
+    </section>
 
     <template v-if="item.similarArtist.length > 0">
       <h3 class="mt-5">
@@ -98,7 +93,6 @@
   import OverflowFade from '@/shared/components/OverflowFade.vue'
   import { Album } from '@/shared/api'
   import { groupBy, orderBy } from 'lodash-es'
-  import { useMainStore } from '@/shared/store'
   import IconLastFm from '@/shared/components/IconLastFm.vue'
   import IconMusicBrainz from '@/shared/components/IconMusicBrainz.vue'
   import { usePlayerStore } from '@/player/store'
@@ -118,7 +112,6 @@
     },
     setup() {
       return {
-        mainStore: useMainStore(),
         favouriteStore: useFavouriteStore(),
         playerStore: usePlayerStore(),
       }
@@ -132,13 +125,9 @@
       isFavourite(): boolean {
         return !!this.favouriteStore.artists[this.id]
       },
-      albums(): { releaseType: string, albums: Album[] }[] {
-        const sorted: Album[] = orderBy(
-          this.item?.albums ?? [],
-          ['year', 'name'],
-          [this.mainStore.artistAlbumSortOrder, this.mainStore.artistAlbumSortOrder]
-        )
-        const grouped = groupBy(sorted, 'releaseType')
+      albumSections(): { releaseType: string, albums: Album[] }[] {
+        const albums: Album[] = this.item?.albums ?? []
+        const grouped = groupBy(albums, album => album.releaseType || 'ALBUM')
         const groupOrder = ['ALBUM', 'EP', 'SINGLE']
         const groups = Object.entries(grouped).sort(([aType], [bType]) => {
           const [a, b] = [groupOrder.indexOf(aType), groupOrder.indexOf(bType)]
@@ -147,7 +136,10 @@
           if (b === -1) return -1
           return a - b
         })
-        return groups.map(([releaseType, albums]) => ({ releaseType, albums: albums || [] }))
+        return groups.map(([releaseType, albums]) => ({
+          releaseType,
+          albums: orderBy(albums, [album => this.releaseYear(album) || Infinity, 'name']),
+        }))
       },
     },
     watch: {
@@ -160,6 +152,9 @@
       }
     },
     methods: {
+      releaseYear(album: Album) {
+        return album.year > 0 ? album.year : 0
+      },
       formatReleaseType(value: string) {
         switch (value.toUpperCase()) {
         case 'ALBUM': return 'Albums'
@@ -178,9 +173,33 @@
       toggleFavourite() {
         return this.favouriteStore.toggle('artist', this.id)
       },
-      toggleAlbumSortOrder() {
-        this.mainStore.toggleArtistAlbumSortOrder()
-      }
     }
   })
 </script>
+<style scoped src="@/shared/components/artwork-banner.css"></style>
+<style scoped>
+  .album-timeline :deep(.tiles) {
+    row-gap: 1.5rem;
+  }
+
+  .album-timeline-date {
+    min-height: 1.875rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 2px solid var(--bs-border-color);
+  }
+
+  .album-timeline-date h4 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .album-timeline :deep(.album-carousel-viewport) {
+    overflow: visible;
+    cursor: auto;
+  }
+</style>

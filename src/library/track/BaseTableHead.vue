@@ -1,12 +1,14 @@
 <template>
   <thead>
     <tr>
-      <th>#</th>
-      <th class="text-start">
+      <th scope="col">
+        #
+      </th>
+      <th scope="col" class="text-start">
         Title
       </th>
       <slot />
-      <th class="text-end">
+      <th scope="col" class="text-center">
         Actions
       </th>
     </tr>

@@ -1,16 +1,16 @@
 <template>
   <div>
-    <PageBanner class="playlist-library-banner" title="Playlists">
+    <PageBanner class="playlist-library-banner" title="Playlists" eyebrow="PLAYLIST LIBRARY">
       <div class="playlist-library-controls">
         <ul class="nav-underlined mb-0">
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: null }}">
-              Recently added
+            <router-link :to="{ name: 'playlists', params: { sort: 'a-z' } }">
+              A-Z
             </router-link>
           </li>
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
-              A-Z
+            <router-link :to="{ name: 'playlists', params: { sort: 'recently-added' } }">
+              Recently added
             </router-link>
           </li>
         </ul>
@@ -67,7 +67,7 @@
       PageBanner,
     },
     props: {
-      sort: { type: String, default: null },
+      sort: { type: String, default: 'a-z' },
     },
     setup(props) {
       const store = usePlaylistStore()

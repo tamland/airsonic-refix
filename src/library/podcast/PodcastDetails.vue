@@ -1,14 +1,17 @@
 <template>
   <ContentLoader v-slot :loading="podcast == null">
     <template v-if="podcast">
-      <PageBanner :title="podcast.name" eyebrow="PODCAST">
-        <div class="d-flex flex-wrap align-items-start align-items-sm-center gap-3 mt-3">
-          <img v-if="podcast.image" :src="podcast.image" alt="" class="podcast-artwork rounded">
-          <div class="podcast-copy">
+      <PageBanner class="artwork-banner" :title="podcast.name" eyebrow="PODCAST">
+        <div class="artwork-banner-content">
+          <div v-if="podcast.image" class="artwork-banner-artwork">
+            <img :src="podcast.image" alt="">
+            <span class="artwork-banner-artwork-tint" />
+          </div>
+          <div class="artwork-banner-details artwork-banner-details-bottom text-break">
             <OverflowFade v-if="podcast.description">
               {{ podcast.description }}
             </OverflowFade>
-            <div class="banner-actions text-nowrap" :class="{'mt-3': podcast.description}">
+            <div class="banner-actions text-nowrap">
               <b-button variant="primary" class="me-2" :disabled="playableTracks.length === 0" @click="playNow">
                 <Icon icon="play" /> Play
               </b-button>
@@ -147,21 +150,9 @@
       async deletePodcast() {
         this.podcast = null
         await this.$api.deletePodcast(this.id)
-        return this.$router.replace({ name: 'podcasts' })
+        return this.$router.replace({ name: 'podcasts-default' })
       }
     }
   })
 </script>
-<style scoped>
-  .podcast-artwork {
-    width: clamp(5rem, 14vw, 10rem);
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-
-  .podcast-copy {
-    flex: 1 1 16rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-</style>
+<style scoped src="@/shared/components/artwork-banner.css"></style>

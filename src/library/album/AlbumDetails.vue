@@ -1,56 +1,54 @@
 <template>
   <div v-if="album">
-    <PageBanner class="album-banner" :title="album.name" eyebrow="ALBUM">
-      <div class="album-banner-content">
-        <div v-if="album.image" class="album-banner-artwork">
+    <PageBanner class="artwork-banner" :title="album.name" eyebrow="ALBUM">
+      <div class="artwork-banner-content">
+        <div v-if="album.image" class="artwork-banner-artwork">
           <img :src="album.image" :alt="album.name">
-          <span class="album-banner-artwork-tint" />
+          <span class="artwork-banner-artwork-tint" />
         </div>
-        <div class="album-banner-details">
-          <div class="d-flex flex-wrap align-items-center">
-            <div>
-              by
-              <span v-for="(artist, index) in album.artists" :key="artist.id || index">
-                <span v-if="index > 0">, </span>
-                <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">
-                  {{ artist.name }}
-                </router-link>
-                <span v-else>{{ artist.name }}</span>
-              </span>
-            </div>
+        <div class="artwork-banner-details">
+          <h2 v-if="album.artists.some(artist => artist.name)" class="album-artists">
+            <span v-for="(artist, index) in album.artists" :key="artist.id || index">
+              <span v-if="index > 0">, </span>
+              <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">
+                {{ artist.name }}
+              </router-link>
+              <span v-else>{{ artist.name }}</span>
+            </span>
+          </h2>
 
-            <template v-if="album.year">
-              <span class="mx-2">•</span> {{ album.year }}
-            </template>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <router-link
+              v-for="{ name: genre } in album.genres"
+              :key="genre"
+              class="artwork-banner-pill artwork-banner-genre"
+              :to="{name: 'genre', params: { id: genre }}"
+            >
+              {{ genre }}
+            </router-link>
+            <span v-if="album.year" class="artwork-banner-pill">Release year {{ album.year }}</span>
+            <span v-if="dateAdded" class="artwork-banner-pill">Added to library {{ dateAdded }}</span>
+            <span v-if="albumDuration" class="artwork-banner-pill">Length {{ albumDuration }}</span>
+            <span v-for="format in audioFormats" :key="format.suffix" class="artwork-banner-pill">
+              <Icon :icon="format.icon" />
+              <span>{{ format.suffix.toUpperCase() }}<template v-if="format.bitrate"> · {{ format.bitrate }} kbps</template></span>
+            </span>
+          </div>
 
-            <template v-if="album.genres.length">
-              <span class="mx-2">•</span>
-              <span v-for="({ name: genre }, index) in album.genres" :key="genre">
-                <span v-if="index > 0">, </span>
-                <router-link :to="{name: 'genre', params: { id: genre }}">
-                  {{ genre }}
-                </router-link>
-              </span>
-            </template>
-
-            <template v-if="album.lastFmUrl || album.musicBrainzUrl">
-              <span class="mx-2">•</span>
-              <div class="d-flex flex-nowrap">
-                <ExternalLink v-if="album.lastFmUrl" :href="album.lastFmUrl" class="btn btn-link p-0 me-2" title="Last.fm">
-                  <IconLastFm />
-                </ExternalLink>
-                <ExternalLink v-if="album.musicBrainzUrl" :href="album.musicBrainzUrl" class="btn btn-link me-2 p-0" title="MusicBrainz">
-                  <IconMusicBrainz />
-                </ExternalLink>
-              </div>
-            </template>
+          <div v-if="album.lastFmUrl || album.musicBrainzUrl" class="d-flex gap-2 mt-2">
+            <ExternalLink v-if="album.lastFmUrl" :href="album.lastFmUrl" class="btn btn-link p-0" title="Last.fm">
+              <IconLastFm />
+            </ExternalLink>
+            <ExternalLink v-if="album.musicBrainzUrl" :href="album.musicBrainzUrl" class="btn btn-link p-0" title="MusicBrainz">
+              <IconMusicBrainz />
+            </ExternalLink>
           </div>
 
           <OverflowFade v-if="album.description" class="mt-3">
             {{ album.description }}
           </OverflowFade>
 
-          <div class="banner-actions text-nowrap mt-3">
+          <div class="banner-actions text-nowrap">
             <b-button variant="primary" class="me-2" @click="playNow">
               <Icon icon="play" /> Play
             </b-button>
@@ -74,9 +72,17 @@
     </PageBanner>
     <div class="row">
       <div class="col">
-        <TrackList :tracks="tracks" show-disc-headings no-album />
+        <TrackList :tracks="tracks" show-disc-headings show-format no-album />
       </div>
     </div>
+  </div>
+  <div v-else-if="loadFailed" class="py-3">
+    <p role="alert">Could not load this album.</p>
+    <b-button variant="primary" @click="loadAlbum">Retry</b-button>
+  </div>
+  <div v-else class="d-flex justify-content-center py-3" role="status">
+    <span class="spinner-border" aria-hidden="true" />
+    <span class="visually-hidden">Loading album</span>
   </div>
 </template>
 <script lang="ts">
@@ -84,13 +90,17 @@
   import PageBanner from '@/shared/components/PageBanner.vue'
   import TrackList from '@/library/track/TrackList.vue'
   import { Album, Track } from '@/shared/api'
+  import { formatDuration } from '@/shared/utils'
   import { useFavouriteStore } from '@/library/favourite/store'
   import IconLastFm from '@/shared/components/IconLastFm.vue'
   import IconMusicBrainz from '@/shared/components/IconMusicBrainz.vue'
   import OverflowFade from '@/shared/components/OverflowFade.vue'
   import { usePlayerStore } from '@/player/store'
 
+  import { audioFormatIcon, formatAddedDate } from '@/shared/bannerMetadata'
+
   export default defineComponent({
+    name: 'AlbumDetails',
     components: {
       PageBanner,
       OverflowFade,
@@ -110,20 +120,61 @@
     data() {
       return {
         album: null as null | Album,
+        loadFailed: false,
       }
     },
     computed: {
+      albumDuration(): string {
+        const duration = this.album?.duration
+        if (duration && Number.isFinite(duration) && duration > 0) return formatDuration(duration)
+
+        const tracks = this.album?.tracks
+        if (!tracks?.length || !tracks.every(track => Number.isFinite(track.duration) && track.duration > 0)) return ''
+
+        return formatDuration(tracks.reduce((total, track) => total + track.duration, 0))
+      },
+      dateAdded(): string {
+        return formatAddedDate(this.album?.createdAt)
+      },
       tracks(): Track[] {
         return [...(this.album?.tracks ?? [])].sort((a, b) => (a.discNumber ?? 1) - (b.discNumber ?? 1))
+      },
+      audioFormats() {
+        const bitratesByFormat = new Map<string, number[]>()
+        for (const track of this.tracks) {
+          const suffix = track.suffix?.trim().toLowerCase().replace(/^\./, '')
+          if (!suffix) continue
+
+          const bitrates = bitratesByFormat.get(suffix) ?? []
+          if (track.bitRate && track.bitRate > 0) bitrates.push(track.bitRate)
+          bitratesByFormat.set(suffix, bitrates)
+        }
+        return Array.from(bitratesByFormat, ([suffix, bitrates]) => {
+          const min = Math.min(...bitrates)
+          const max = Math.max(...bitrates)
+          return {
+            suffix,
+            icon: audioFormatIcon(suffix),
+            bitrate: bitrates.length ? (min === max ? String(min) : `${min}–${max}`) : '',
+          }
+        })
       },
       isFavourite(): boolean {
         return !!this.favouriteStore.albums[this.id]
       },
     },
-    async created() {
-      this.album = await this.$api.getAlbumDetails(this.id)
+    created() {
+      this.loadAlbum()
     },
     methods: {
+      async loadAlbum() {
+        this.loadFailed = false
+        try {
+          this.album = await this.$api.getAlbumDetails(this.id)
+        } catch {
+          this.loadFailed = true
+        }
+      },
       playNow() {
         return this.playerStore.playNow(this.tracks)
       },
@@ -146,18 +197,4 @@
     }
   })
 </script>
-<style scoped>
-  .album-banner { align-items: flex-start; }
-  .album-banner :deep(.banner-copy) { width: 100%; }
-  .album-banner-content { display: flex; align-items: center; min-height: 184px; margin-top: 12px; }
-  .album-banner-artwork { position: absolute; z-index: 1; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
-  .album-banner-artwork::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 27, 53, .98) 0%, rgba(17, 27, 53, .82) 20%, rgba(17, 27, 53, .34) 56%, transparent 100%); pointer-events: none; }
-  .album-banner-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .album-banner-artwork-tint { position: absolute; inset: 0; background: var(--app-accent); opacity: var(--app-artwork-tint-opacity); mix-blend-mode: color; pointer-events: none; transition: opacity .2s ease; }
-  .album-banner-artwork:hover .album-banner-artwork-tint { opacity: 0; }
-  .album-banner-details { position: relative; z-index: 2; min-width: 0; padding-right: min(26vw, 270px); }
-  @media (max-width: 575px) {
-    .album-banner-content { min-height: 132px; align-items: flex-start; }
-    .album-banner-details { padding-right: 112px; }
-  }
-</style>
+<style scoped src="@/shared/components/artwork-banner.css"></style>

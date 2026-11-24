@@ -1,0 +1,42 @@
+  .artwork-banner { align-items: flex-start; }
+  .artwork-banner :deep(.banner-copy) { width: 100%; }
+  .artwork-banner-content { display: flex; align-items: flex-start; min-height: 184px; margin-top: 4px; padding-right: min(26vw, 270px); }
+  .artwork-banner-artwork { position: absolute; z-index: 1; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
+  .artwork-banner-artwork::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 27, 53, .98) 0%, rgba(17, 27, 53, .82) 20%, rgba(17, 27, 53, .34) 56%, transparent 100%); pointer-events: none; }
+  .artwork-banner-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .artwork-banner-artwork-tint { position: absolute; inset: 0; background: var(--app-accent); opacity: var(--app-artwork-tint-opacity); mix-blend-mode: color; pointer-events: none; transition: opacity .2s ease; }
+  .artwork-banner-artwork:hover .artwork-banner-artwork-tint { opacity: 0; }
+  .artwork-banner-details { position: relative; z-index: 2; min-width: 0; }
+  .album-artists { font-size: clamp(1.15rem, 2.5vw, 1.65rem); }
+  .album-artists a { color: inherit; }
+  .artwork-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--app-accent) 24%, var(--app-background-surface));
+    color: #f6f7ff;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+  }
+  .artwork-banner-genre {
+    padding-inline: .5rem;
+    background: color-mix(in srgb, var(--app-accent-dark) 75%, #000);
+    text-decoration: none;
+  }
+  .artwork-banner-genre:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; }
+  .artwork-banner-details .banner-actions { margin-top: 4.5rem; }
+  .artwork-banner-details-bottom {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .artwork-banner-details-bottom .banner-actions {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+  @media (max-width: 575px) {
+    .artwork-banner-content { min-height: 132px; padding-right: 112px; }
+  }

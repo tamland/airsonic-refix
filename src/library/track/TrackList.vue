@@ -1,14 +1,17 @@
 <template>
   <BaseTable>
     <BaseTableHead>
-      <th v-if="!noArtist" class="text-start d-none d-lg-table-cell">
+      <th v-if="!noArtist" scope="col" class="text-start d-none d-lg-table-cell">
         Artist
       </th>
-      <th v-if="!noAlbum" class="text-start d-none d-md-table-cell">
+      <th v-if="!noAlbum" scope="col" class="text-start d-none d-md-table-cell">
         Album
       </th>
-      <th v-if="!noDuration" class="text-end d-none d-md-table-cell">
+      <th v-if="!noDuration" scope="col" class="text-end d-none d-md-table-cell">
         Duration
+      </th>
+      <th v-if="showFormat" scope="col" class="text-end">
+        Format
       </th>
     </BaseTableHead>
     <tbody>
@@ -32,6 +35,9 @@
           <CellArtist v-if="!noArtist" :track="item" />
           <CellAlbum v-if="!noAlbum" :track="item" />
           <CellDuration v-if="!noDuration" :track="item" />
+          <td v-if="showFormat" class="text-end">
+            {{ trackFormat(item) }}
+          </td>
           <CellActions :track="item">
             <slot name="context-menu" :index="index" :item="item" />
           </CellActions>
@@ -67,6 +73,7 @@
     props: {
       tracks: { type: Array as PropType<Track[]>, required: true },
       showDiscHeadings: { type: Boolean, default: false },
+      showFormat: { type: Boolean, default: false },
       noAlbum: { type: Boolean, default: false },
       noArtist: { type: Boolean, default: false },
       noDuration: { type: Boolean, default: false },
@@ -81,7 +88,7 @@
         return this.showDiscHeadings && new Set(this.tracks.map(track => track.discNumber ?? 1)).size > 1
       },
       columnCount(): number {
-        return 3 + Number(!this.noArtist) + Number(!this.noAlbum) + Number(!this.noDuration)
+        return 3 + Number(!this.noArtist) + Number(!this.noAlbum) + Number(!this.noDuration) + Number(this.showFormat)
       },
       isPlaying(): boolean {
         return this.playerStore.isPlaying
@@ -91,11 +98,19 @@
       },
     },
     methods: {
-      play(index: number) {
+      trackFormat(track: Track) {
+        const format = track.suffix?.trim().replace(/^\./, '').toUpperCase()
+        const bitrate = track.bitRate && track.bitRate > 0 ? `${track.bitRate} kbps` : ''
+        return [format, bitrate].filter(Boolean).join(' · ') || '—'
+      },
+      async play(index: number) {
         if (this.tracks[index].id === this.playingTrackId) {
-          return this.playerStore.playPause()
+          if (this.isPlaying) return this.playerStore.pause()
+          await this.playerStore.resume()
+        } else {
+          await this.playerStore.playTrackList(this.tracks, index)
         }
-        return this.playerStore.playTrackList(this.tracks, index)
+        return this.$router.push({ name: 'queue' })
       },
       dragstart(item: any, event: any) {
         if (!item.isStream) {

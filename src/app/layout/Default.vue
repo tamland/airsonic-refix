@@ -35,7 +35,7 @@
     padding-right: 1.5rem !important;
     background: radial-gradient(ellipse at 72% -10%, rgba(var(--app-background-rgb), .62) 0, transparent 43%), var(--app-background);
   }
-  .app-main:has(.album-index) { overflow-x: clip; }
+  .app-main:has(.alphabet-index) { overflow-x: clip; }
   .app-main:has(.discover-home) { --discover-inline-padding: 16px; }
   @media (max-width: 767px) {
     .app-main {

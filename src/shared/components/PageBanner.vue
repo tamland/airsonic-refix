@@ -5,7 +5,7 @@
       <p v-if="eyebrow" class="banner-eyebrow">
         {{ eyebrow }}
       </p>
-      <h1>{{ title }}</h1>
+      <h1>{{ title }}<slot name="title-suffix" /></h1>
       <slot />
     </div>
   </section>

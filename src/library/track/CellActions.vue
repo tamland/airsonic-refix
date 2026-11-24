@@ -1,5 +1,5 @@
 <template>
-  <td class="text-end" @click.stop="">
+  <td class="text-center" @click.stop="">
     <OverflowMenu>
       <DropdownItem v-if="!track.isUnavailable" icon="plus" @click="setNextInQueue()">
         Play next

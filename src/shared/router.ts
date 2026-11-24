@@ -48,14 +48,11 @@ export function setupRouter(auth: AuthService) {
       {
         name: 'albums-default',
         path: '/albums',
-        redirect: ({
-          name: 'albums',
-          params: { sort: 'recently-added' }
-        }),
+        redirect: { name: 'albums', params: { sort: 'a-z' } },
       },
       {
         name: 'albums',
-        path: '/albums/:sort?',
+        path: '/albums/:sort',
         component: AlbumLibrary,
         props: true
       },
@@ -66,8 +63,13 @@ export function setupRouter(auth: AuthService) {
         props: true,
       },
       {
+        name: 'artists-default',
+        path: '/artists',
+        redirect: { name: 'artists', params: { sort: 'a-z' } },
+      },
+      {
         name: 'artists',
-        path: '/artists/:sort?',
+        path: '/artists/:sort',
         component: ArtistLibrary,
         props: true,
       },
@@ -84,8 +86,13 @@ export function setupRouter(auth: AuthService) {
         props: true,
       },
       {
+        name: 'genres-default',
+        path: '/genres',
+        redirect: { name: 'genres', params: { sort: 'a-z' } },
+      },
+      {
         name: 'genres',
-        path: '/genres/:sort?',
+        path: '/genres/:sort',
         component: GenreLibrary,
         props: true,
       },
@@ -107,8 +114,13 @@ export function setupRouter(auth: AuthService) {
         component: RadioStations,
       },
       {
+        name: 'podcasts-default',
+        path: '/podcasts',
+        redirect: { name: 'podcasts', params: { sort: 'a-z' } },
+      },
+      {
         name: 'podcasts',
-        path: '/podcasts/:sort?',
+        path: '/podcasts/:sort',
         component: PodcastLibrary,
         props: true,
       },
@@ -122,11 +134,18 @@ export function setupRouter(auth: AuthService) {
         name: 'files',
         path: '/files/:path(.*)*',
         component: Files,
-        props: true,
+        props: (route) => ({
+          path: Array.isArray(route.params.path) ? route.params.path.join('/') : route.params.path ?? '',
+        }),
+      },
+      {
+        name: 'playlists-default',
+        path: '/playlists',
+        redirect: { name: 'playlists', params: { sort: 'a-z' } },
       },
       {
         name: 'playlists',
-        path: '/playlists/:sort?',
+        path: '/playlists/:sort',
         component: PlaylistLibrary,
         props: true,
       },

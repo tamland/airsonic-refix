@@ -3,7 +3,7 @@
     <PageBanner class="section-banner" :title="id" eyebrow="GENRE">
       <ul class="nav-underlined section-banner-tabs mb-0">
         <li>
-          <router-link :to="{... $route, params: { }}">
+          <router-link :to="{ name: 'genre', params: { id, section: '' } }">
             Albums
           </router-link>
         </li>
@@ -19,23 +19,19 @@
         <TrackList :tracks="items" />
       </InfiniteList>
     </template>
-    <template v-else>
-      <InfiniteList v-slot="{ items }" key="albums" :load="loadAlbums">
-        <AlbumList :items="items" />
-      </InfiniteList>
-    </template>
+    <PagedAlbumList v-else :key="id" alphabetical :load="loadAlbums" />
   </div>
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
-  import AlbumList from '@/library/album/AlbumList.vue'
+  import PagedAlbumList from '@/library/album/PagedAlbumList.vue'
   import TrackList from '@/library/track/TrackList.vue'
   import InfiniteList from '@/shared/components/InfiniteList.vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
 
   export default defineComponent({
     components: {
-      AlbumList,
+      PagedAlbumList,
       TrackList,
       InfiniteList,
       PageBanner,
@@ -45,8 +41,8 @@
       section: { type: String, default: '' },
     },
     methods: {
-      loadAlbums(offset: number) {
-        return this.$api.getAlbumsByGenre(this.id, 50, offset)
+      loadAlbums(size: number, offset: number) {
+        return this.$api.getAlbumsByGenre(this.id, size, offset)
       },
       loadTracks(offset: number) {
         return this.$api.getTracksByGenre(this.id, 50, offset)

@@ -24,8 +24,14 @@
   import iconDownload from '@iconify-icons/bi/download'
   import iconEdit from '@iconify-icons/bi/pencil-square'
   import iconFiles from '@iconify-icons/bi/files'
+  import iconFileEarmarkMusic from '@iconify-icons/bi/file-earmark-music'
+  import iconFileMusic from '@iconify-icons/bi/file-music'
+  import iconFileZip from '@iconify-icons/bi/file-zip'
+  import iconFiletypeMp3 from '@iconify-icons/bi/filetype-mp3'
+  import iconFiletypeWav from '@iconify-icons/bi/filetype-wav'
   import iconFolder from '@iconify-icons/bi/folder'
   import iconHeart from '@iconify-icons/bi/heart'
+  import iconHeadphones from '@iconify-icons/bi/headphones'
   import iconHeartFill from '@iconify-icons/bi/heart-fill'
   import iconHome from '@iconify-icons/bi/house-door-fill'
   import iconSearch from '@iconify-icons/bi/search'
@@ -63,8 +69,14 @@
     download: iconDownload.body,
     edit: iconEdit.body,
     files: iconFiles.body,
+    'file-earmark-music': iconFileEarmarkMusic.body,
+    'file-music': iconFileMusic.body,
+    'file-zip': iconFileZip.body,
+    'filetype-mp3': iconFiletypeMp3.body,
+    'filetype-wav': iconFiletypeWav.body,
     folder: iconFolder.body,
     heart: iconHeart.body,
+    headphones: iconHeadphones.body,
     'heart-fill': iconHeartFill.body,
     home: iconHome.body,
     search: iconSearch.body,

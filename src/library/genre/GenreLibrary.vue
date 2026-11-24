@@ -4,13 +4,13 @@
       <div class="sort-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: null }}">
-              Most albums
+            <router-link :to="{ name: 'genres', params: { sort: 'a-z' } }">
+              A-Z
             </router-link>
           </li>
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
-              A-Z
+            <router-link :to="{ name: 'genres', params: { sort: 'most-albums' } }">
+              Most albums
             </router-link>
           </li>
         </ul>
@@ -42,7 +42,7 @@
   export default defineComponent({
     components: { LibraryViewToggle, PageBanner },
     props: {
-      sort: { type: String, default: null },
+      sort: { type: String, default: 'a-z' },
     },
     setup() {
       return { mainStore: useMainStore() }

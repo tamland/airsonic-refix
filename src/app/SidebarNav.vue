@@ -21,15 +21,15 @@
         <Icon icon="album" /> Albums
       </router-link>
 
-      <router-link class="nav-link" :to="{name: 'artists'}">
+      <router-link class="nav-link" :to="{name: 'artists-default'}">
         <Icon icon="artist" /> Artists
       </router-link>
 
-      <router-link class="nav-link" :to="{name: 'genres'}">
+      <router-link class="nav-link" :to="{name: 'genres-default'}">
         <Icon icon="stack" /> Genres
       </router-link>
 
-      <router-link class="nav-link" :to="{name: 'playlists'}">
+      <router-link class="nav-link" :to="{name: 'playlists-default'}">
         <Icon icon="playlist" /> Playlists
       </router-link>
 
@@ -41,7 +41,7 @@
         <Icon icon="radio" /> Radio
       </router-link>
 
-      <router-link class="nav-link" :to="{name: 'podcasts'}">
+      <router-link class="nav-link" :to="{name: 'podcasts-default'}">
         <Icon icon="podcast" /> Podcasts
       </router-link>
 

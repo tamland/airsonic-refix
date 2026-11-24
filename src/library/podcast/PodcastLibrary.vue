@@ -1,16 +1,16 @@
 <template>
   <div>
-    <PageBanner class="podcast-banner" title="Podcasts">
+    <PageBanner class="podcast-banner" title="Podcasts" eyebrow="PODCAST LIBRARY">
       <div class="podcast-banner-controls">
         <ul class="nav-underlined mb-0">
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: null }}">
-              Recently updated
+            <router-link :to="{ name: 'podcasts', params: { sort: 'a-z' } }">
+              A-Z
             </router-link>
           </li>
           <li>
-            <router-link :to="{... $route, params: {... $route.params, sort: 'a-z' }}">
-              A-Z
+            <router-link :to="{ name: 'podcasts', params: { sort: 'recently-updated' } }">
+              Recently updated
             </router-link>
           </li>
         </ul>
@@ -57,7 +57,7 @@
       PageBanner,
     },
     props: {
-      sort: { type: String, default: null },
+      sort: { type: String, default: 'a-z' },
     },
     data() {
       return {

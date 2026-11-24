@@ -1,35 +1,61 @@
 <template>
   <div>
     <PageBanner
-      class="queue-banner"
+      class="artwork-banner"
       :title="currentTrack ? (playerStore.streamTitle || currentTrack.title) : 'Playing'"
       :eyebrow="currentTrack ? 'NOW PLAYING' : 'PLAYBACK QUEUE'"
     >
-      <div v-if="currentTrack" class="queue-banner-track">
-        <div v-if="currentTrack.image" class="queue-banner-artwork">
+      <template #title-suffix>
+        <template v-if="currentTrack?.album">
+          {{ ' / ' }}
+          <router-link
+            v-if="currentTrack.albumId"
+            :to="{name: 'album', params: { id: currentTrack.albumId }}"
+            class="text-reset"
+          >
+            {{ currentTrack.album }}
+          </router-link>
+          <span v-else>{{ currentTrack.album }}</span>
+        </template>
+      </template>
+      <div v-if="currentTrack" class="artwork-banner-content">
+        <div v-if="currentTrack.image" class="artwork-banner-artwork">
           <img :src="currentTrack.image" :alt="currentTrack.album || currentTrack.title">
-          <span class="queue-banner-artwork-tint" />
+          <span class="artwork-banner-artwork-tint" />
         </div>
-        <div class="queue-banner-details">
-          <div class="d-flex flex-wrap align-items-center">
-            <div v-if="currentTrack.artists.length">
-              by
-              <span v-for="(artist, index) in currentTrack.artists" :key="artist.id || index">
-                <span v-if="index > 0">, </span>
-                <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
-                <span v-else>{{ artist.name }}</span>
-              </span>
-            </div>
+        <div class="artwork-banner-details">
+          <h2 v-if="currentTrack.artists.some(artist => artist.name)" class="album-artists">
+            <span v-for="(artist, index) in currentTrack.artists" :key="artist.id || index">
+              <span v-if="index > 0">, </span>
+              <router-link v-if="artist.id" :to="{name: 'artist', params: { id: artist.id }}">{{ artist.name }}</router-link>
+              <span v-else>{{ artist.name }}</span>
+            </span>
+          </h2>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
             <router-link
-              v-if="currentTrack.album && currentTrack.albumId"
-              :to="{name: 'album', params: { id: currentTrack.albumId }}"
-              class="ms-2"
+              v-for="{ name } in currentTrack.genres"
+              :key="name"
+              class="artwork-banner-pill artwork-banner-genre"
+              :to="{name: 'genre', params: { id: name }}"
             >
-              {{ currentTrack.album }}
+              {{ name }}
             </router-link>
-            <span v-else-if="currentTrack.album" class="ms-2">{{ currentTrack.album }}</span>
+            <span v-if="currentTrack.year" class="artwork-banner-pill">Release year {{ currentTrack.year }}</span>
+            <span v-if="dateAdded" class="artwork-banner-pill">Added to library {{ dateAdded }}</span>
+            <span v-if="suffix" class="artwork-banner-pill">
+              <Icon :icon="audioFormatIcon(suffix)" />
+              {{ suffix.toUpperCase() }}<template v-if="(currentTrack.bitRate || 0) > 0"> &middot; {{ currentTrack.bitRate }} kbps</template>
+            </span>
           </div>
-          <div class="banner-actions text-nowrap mt-3">
+          <div v-if="lastFmUrl || currentTrack.musicBrainzUrl" class="d-flex gap-2 mt-2">
+            <ExternalLink v-if="lastFmUrl" :href="lastFmUrl" class="btn btn-link p-0" title="Last.fm">
+              <IconLastFm />
+            </ExternalLink>
+            <ExternalLink v-if="currentTrack.musicBrainzUrl" :href="currentTrack.musicBrainzUrl" class="btn btn-link p-0" title="MusicBrainz">
+              <IconMusicBrainz />
+            </ExternalLink>
+          </div>
+          <div class="banner-actions text-nowrap">
             <b-button variant="primary" class="me-2" @click="playPause">
               <Icon :icon="isPlaying ? 'pause' : 'play'" /> {{ isPlaying ? 'Pause' : 'Play' }}
             </b-button>
@@ -76,7 +102,7 @@
       </div>
     </PageBanner>
     <ContentLoader v-slot :loading="loading">
-      <BaseTable v-if="tracks?.length">
+      <BaseTable v-if="tracks?.length" class="queue-table">
         <BaseTableHead>
           <th class="text-start d-none d-lg-table-cell">
             Artist
@@ -150,8 +176,14 @@
   import CreatePlaylistModal from '@/library/playlist/CreatePlaylistModal.vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
 
+  import { audioFormatIcon, formatAddedDate } from '@/shared/bannerMetadata'
+  import IconLastFm from '@/shared/components/IconLastFm.vue'
+  import IconMusicBrainz from '@/shared/components/IconMusicBrainz.vue'
+
   export default defineComponent({
     components: {
+      IconLastFm,
+      IconMusicBrainz,
       BaseTable,
       BaseTableHead,
       CellActions,
@@ -165,6 +197,7 @@
     },
     setup() {
       return {
+        audioFormatIcon,
         playerStore: usePlayerStore(),
         favouriteStore: useFavouriteStore(),
         savePlaylistModalVisible: ref(false),
@@ -173,6 +206,19 @@
       }
     },
     computed: {
+      dateAdded() {
+        return formatAddedDate(this.currentTrack?.createdAt)
+      },
+      suffix() {
+        return this.currentTrack?.suffix?.trim().toLowerCase().replace(/^\./, '')
+      },
+      lastFmUrl() {
+        const track = this.currentTrack
+        if (track?.lastFmUrl) return track.lastFmUrl
+        const artist = track?.artists[0]?.name
+        if (!artist || !track?.title || track.isStream || track.isPodcast) return ''
+        return `https://www.last.fm/music/${encodeURIComponent(artist)}/_/${encodeURIComponent(track.title)}`
+      },
       loading() {
         return this.playerStore.queue === null
       },
@@ -243,7 +289,13 @@
     }
   })
 </script>
+<style scoped src="@/shared/components/artwork-banner.css"></style>
 <style scoped>
+  .queue-table {
+    --queue-drag-handle-width: 24px;
+    --track-number-header-inset: var(--queue-drag-handle-width);
+  }
+
   .table-numbered td.queue-track-number:first-child {
     width: 50px;
     max-width: 50px;
@@ -251,7 +303,7 @@
   }
   .queue-drag-handle {
     display: inline-flex;
-    width: 24px;
+    width: var(--queue-drag-handle-width);
     min-height: 24px;
     align-items: center;
     justify-content: center;
@@ -261,20 +313,7 @@
   .queue-drag-handle:active { cursor: grabbing; }
   .queue-drop-before > td { border-top: 2px solid var(--app-accent); }
   .queue-drop-after > td { border-bottom: 2px solid var(--app-accent); }
-  .queue-banner { align-items: flex-start; }
-  .queue-banner :deep(.banner-copy) { width: 100%; }
-  .queue-banner-track { display: flex; align-items: center; min-height: 184px; margin-top: 12px; }
-  .queue-banner-artwork { position: absolute; z-index: 1; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
-  .queue-banner-artwork::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 27, 53, .98) 0%, rgba(17, 27, 53, .82) 20%, rgba(17, 27, 53, .34) 56%, transparent 100%); pointer-events: none; }
-  .queue-banner-artwork img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .queue-banner-artwork-tint { position: absolute; inset: 0; background: var(--app-accent); opacity: var(--app-artwork-tint-opacity); mix-blend-mode: color; pointer-events: none; transition: opacity .2s ease; }
-  .queue-banner-artwork:hover .queue-banner-artwork-tint { opacity: 0; }
-  .queue-banner-details { position: relative; z-index: 2; min-width: 0; padding-right: min(26vw, 270px); }
   .queue-banner-empty-controls { margin-top: 12px; }
-  @media (max-width: 575px) {
-    .queue-banner-track { min-height: 132px; align-items: flex-start; }
-    .queue-banner-details { padding-right: 112px; }
-  }
 
   .clear-btn {
     position: relative;

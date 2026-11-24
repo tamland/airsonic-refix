@@ -9,6 +9,10 @@ export type AlbumSort =
   'most-played' |
   'random'
 
+export interface Genre {
+  name: string
+}
+
 export interface Track {
   id: string
   title: string
@@ -19,6 +23,14 @@ export interface Track {
   url?: string
   track?: number
   discNumber?: number
+  genres?: Genre[]
+  year?: number
+  createdAt?: string
+  musicBrainzUrl?: string
+  lastFmUrl?: string
+  suffix?: string
+  bitRate?: number
+  samplingRate?: number
   album?: string
   albumId?: string
   artists: {name: string, id: string}[]
@@ -34,16 +46,14 @@ export interface Track {
   }
 }
 
-export interface Genre {
-  name: string
-}
-
 export interface Album {
   id: string
   name: string
   description?: string
   artists: {name: string, id: string}[]
   year: number
+  duration?: number
+  createdAt?: string
   favourite: boolean
   genres: Genre[]
   image?: string
@@ -581,6 +591,14 @@ export class API {
       favourite: !!item.starred,
       track: item.track,
       discNumber: item.discNumber || undefined,
+      genres: this.normalizeGenres(item),
+      year: item.year,
+      createdAt: item.created,
+      musicBrainzUrl: item.musicBrainzId ? `https://musicbrainz.org/recording/${encodeURIComponent(item.musicBrainzId)}` : undefined,
+      lastFmUrl: item.lastFmUrl,
+      suffix: item.suffix,
+      bitRate: item.bitRate,
+      samplingRate: item.samplingRate,
       album: item.album,
       albumId: item.albumId,
       coverArtId: item.coverArt,
@@ -613,6 +631,8 @@ export class API {
         : [{ id: item.artistId, name: item.artist }],
       image: this.getCoverArtUrl(item),
       year: item.year || 0,
+      duration: item.duration,
+      createdAt: item.created,
       favourite: !!item.starred,
       genres: this.normalizeGenres(item),
       lastFmUrl: item.lastFmUrl,
