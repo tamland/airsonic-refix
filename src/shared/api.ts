@@ -739,6 +739,12 @@ export class API {
     }
   }
 
+  getAvatarUrl(username: string) {
+    const { server, urlParams } = this.auth
+    const params = toQueryString({ username, v: '1.15.0', c: this.clientName })
+    return `${server}/rest/getAvatar?${params}&${urlParams}`
+  }
+
   getDownloadUrl(id: any) {
     const { server, urlParams } = this.auth
     return `${server}/rest/download` +

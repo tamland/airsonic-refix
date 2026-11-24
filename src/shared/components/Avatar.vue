@@ -1,8 +1,19 @@
 <template>
   <span class="bg-secondary text-white rounded-circle avatar">
-    <slot />
+    <img v-if="src" v-show="imageLoaded" :key="src" class="avatar-image" :src="src" alt="" @load="imageLoaded = true" @error="imageLoaded = false">
+    <slot v-if="!imageLoaded" />
   </span>
 </template>
+<script setup lang="ts">
+  import { ref, watch } from 'vue'
+
+  const props = defineProps<{ src?: string }>()
+  const imageLoaded = ref(false)
+
+  watch(() => props.src, () => {
+    imageLoaded.value = false
+  })
+</script>
 <style scoped>
   .avatar {
     display: inline-flex;
@@ -23,5 +34,11 @@
   }
   .avatar > * {
     display: block;
+  }
+  .avatar-image {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
   }
 </style>

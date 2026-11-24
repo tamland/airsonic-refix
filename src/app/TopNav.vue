@@ -13,7 +13,7 @@
     <template v-if="store.username">
       <Dropdown variant="link" align="end" no-caret toggle-class="px-0">
         <template #button-content>
-          <Avatar>
+          <Avatar :src="avatarUrl" role="img" :aria-label="store.username">
             <Icon icon="person" />
           </Avatar>
         </template>
@@ -109,6 +109,11 @@
         tintAlbumArt: false,
         tintAmount: 56,
       }
+    },
+    computed: {
+      avatarUrl() {
+        return this.store.username ? this.$api.getAvatarUrl(this.store.username) : undefined
+      },
     },
     created() {
       const savedAccent = localStorage.getItem('ui.accentColor')
