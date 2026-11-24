@@ -6,7 +6,7 @@
       <section v-if="result['recently-added'].length" class="home-section">
         <div class="section-heading">
           <h2>Newest Albums</h2>
-          <router-link :to="{name: 'albums', params: {sort: 'recently-added'}}">
+          <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'recently-added'}}">
             See all <Icon icon="chevron-right" />
           </router-link>
         </div>
@@ -16,7 +16,7 @@
       <section v-if="result['recently-played'].length" class="home-section">
         <div class="section-heading">
           <h2>Recently Played</h2>
-          <router-link :to="{name: 'albums', params: {sort: 'recently-played'}}">
+          <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'recently-played'}}">
             See all <Icon icon="chevron-right" />
           </router-link>
         </div>
@@ -26,7 +26,7 @@
       <section v-if="result['most-played'].length" class="home-section">
         <div class="section-heading">
           <h2>Most Played</h2>
-          <router-link :to="{name: 'albums', params: {sort: 'most-played'}}">
+          <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'most-played'}}">
             See all <Icon icon="chevron-right" />
           </router-link>
         </div>
@@ -37,15 +37,22 @@
         <div class="section-heading">
           <h2>Browse by genre</h2>
         </div>
-        <router-link v-for="genre in result.genres" :key="genre.id" :to="{name: 'genre', params: {id: genre.id}}" class="genre-chip">
-          {{ genre.name }}
-        </router-link>
+        <div class="d-flex flex-wrap gap-2">
+          <router-link
+            v-for="genre in result.genres"
+            :key="genre.id"
+            class="nav-pill-neutral"
+            :to="{name: 'genre', params: {id: genre.id}}"
+          >
+            {{ genre.name }}
+          </router-link>
+        </div>
       </section>
 
       <section v-if="result.random.length" class="home-section">
         <div class="section-heading">
           <h2>Random Albums</h2>
-          <router-link :to="{name: 'albums', params: {sort: 'random'}}">
+          <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'random'}}">
             See all <Icon icon="chevron-right" />
           </router-link>
         </div>
@@ -106,45 +113,8 @@
   .home-section { margin: 0 0 26px; }
   .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
   .section-heading h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; margin: 0; color: #f5f6ff; }
-  .section-heading > a {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .4rem .85rem;
-    border: 1px solid rgba(214, 224, 255, .12);
-    border-radius: 999px;
-    color: #cbd3eb;
-    background: rgba(188, 203, 242, .08);
-    font-size: .84rem;
-    white-space: nowrap;
-    transition: color .18s ease, background .18s ease, border-color .18s ease;
-  }
-  .section-heading > a:hover {
-    color: white;
-    border-color: rgba(214, 224, 255, .24);
-    background: rgba(188, 203, 242, .16);
-    text-decoration: none;
-  }
-  .genre-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: .45rem 1rem;
-    margin: 0 .55rem .55rem 0;
-    border: 1px solid rgba(214, 224, 255, .07);
-    border-radius: 999px;
-    color: #cbd3eb;
-    background: rgba(188, 203, 242, .09);
-    font-size: .86rem;
-    font-weight: 500;
-    text-transform: capitalize;
-    transition: color .18s ease, background .18s ease, border-color .18s ease;
-  }
-  .genre-chip:hover, .genre-chip:focus {
-    color: white;
-    border-color: rgba(214, 224, 255, .16);
-    background: rgba(188, 203, 242, .16);
-    text-decoration: none;
-  }
+  .discover-home a.nav-pill-neutral { display: inline-flex; align-items: center; gap: .35rem; }
+  .section-heading > a { white-space: nowrap; }
   @media (max-width: 767px) {
     .discover-home { padding-bottom: 24px; }
   }

@@ -275,11 +275,10 @@
   .playback-center { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .timeline { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .time-label { min-width: 36px; color: #d4dbf0; font-size: .86rem; font-weight: 550; font-variant-numeric: tabular-nums; text-align: center; }
-  .timeline .vue-slider { flex: 1; min-width: 35px; }
   .timeline .vue-slider { padding: 10px 0 !important; margin: 0 !important; }
-  .timeline .vue-slider-rail { height: 3px !important; background: rgba(210, 219, 245, .24) !important; border-radius: 5px !important; }
+  .timeline .vue-slider-rail { background: rgba(210, 219, 245, .24) !important; border-radius: 5px !important; }
   .timeline .vue-slider-process { background: linear-gradient(90deg, var(--app-accent), var(--app-accent-soft)) !important; border-radius: 5px !important; }
-  .timeline .vue-slider-dot-handle { width: 10px !important; height: 10px !important; background: white !important; box-shadow: 0 1px 5px #090c20 !important; }
+  .timeline .vue-slider-dot-handle { background: white !important; box-shadow: 0 1px 5px #090c20 !important; }
   .timeline .vue-slider-dot-handle::after { display: none !important; }
   .timeline .vue-slider-dot-tooltip { display: none !important; }
   .transport-controls { display: flex; align-items: center; justify-content: center; gap: 5px; }

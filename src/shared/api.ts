@@ -276,12 +276,13 @@ export class API {
   }
 
   async getAlbumDetails(id: string): Promise<Album> {
-    const params = { id }
-    const [info, info2] = await Promise.all([
-      this.fetch('rest/getAlbum', params),
-      this.fetch('rest/getAlbumInfo2', params),
-    ])
-    return this.normalizeAlbum({ ...info.album, ...info2.albumInfo })
+    const response = await this.fetch('rest/getAlbum', { id })
+    return this.normalizeAlbum(response.album)
+  }
+
+  async enrichAlbum(album: Album): Promise<Album> {
+    const { albumInfo } = await this.fetch('rest/getAlbumInfo2', { id: album.id })
+    return { ...album, ...this.normalizeAlbumMetadata(albumInfo ?? {}, album) }
   }
 
   async getPlaylists() {
@@ -625,7 +626,7 @@ export class API {
     return {
       id: item.id,
       name: item.name,
-      description: (item.notes || '').replace(/<a[^>]*>.*?<\/a>/gm, ''),
+      ...this.normalizeAlbumMetadata(item),
       artists: item.artists?.length
         ? item.artists
         : [{ id: item.artistId, name: item.artist }],
@@ -635,12 +636,18 @@ export class API {
       createdAt: item.created,
       favourite: !!item.starred,
       genres: this.normalizeGenres(item),
-      lastFmUrl: item.lastFmUrl,
-      musicBrainzUrl: item.musicBrainzId
-        ? `https://musicbrainz.org/release/${item.musicBrainzId}`
-        : undefined,
       tracks: (item.song || []).map(this.normalizeTrack, this),
       releaseType: this.normalizeReleaseType(item),
+    }
+  }
+
+  private normalizeAlbumMetadata(item: any, fallback?: Album) {
+    return {
+      description: item.notes?.replace(/<a[^>]*>.*?<\/a>/gm, '') ?? fallback?.description ?? '',
+      lastFmUrl: item.lastFmUrl ?? fallback?.lastFmUrl,
+      musicBrainzUrl: item.musicBrainzId
+        ? `https://musicbrainz.org/release/${item.musicBrainzId}`
+        : fallback?.musicBrainzUrl,
     }
   }
 

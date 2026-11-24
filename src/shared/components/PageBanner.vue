@@ -290,15 +290,6 @@
   .banner-copy :deep(.nav-pill) {
     position: relative;
     z-index: 4;
-    background: color-mix(in srgb, var(--app-accent) 14%, var(--app-background-surface));
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-  }
-  .banner-copy :deep(.nav-underlined a:hover),
-  .banner-copy :deep(.nav-underlined a:focus-visible),
-  .banner-copy :deep(.nav-pill:is(:hover, :focus-visible)) {
-    border-color: rgba(var(--app-accent-rgb), .42);
-    background: color-mix(in srgb, var(--app-accent) 26%, var(--app-background-surface));
   }
   .banner-copy :deep(.nav-underlined a.active),
   .banner-copy :deep(.nav-underlined a.router-link-active),

@@ -62,7 +62,7 @@
     </div>
     <button
       v-if="carousel && canScrollBack"
-      class="album-carousel-arrow album-carousel-back"
+      class="nav-pill-neutral album-carousel-arrow album-carousel-back"
       type="button"
       aria-label="Previous albums"
       @click="scrollCarousel(-1)"
@@ -71,7 +71,7 @@
     </button>
     <button
       v-if="carousel && canScrollForward"
-      class="album-carousel-arrow album-carousel-forward"
+      class="nav-pill-neutral album-carousel-arrow album-carousel-forward"
       type="button"
       aria-label="More albums"
       @click="scrollCarousel(1)"
@@ -410,6 +410,10 @@
   .album-list-tile-wrapper:not(.album-list-cell) { display: contents; }
   .album-list-cell { min-width: 0; }
   .album-carousel { position: relative; min-width: 0; }
+  .album-carousel.is-carousel {
+    --album-carousel-padding-top: 22px;
+    --album-carousel-padding-bottom: 54px;
+  }
   .album-carousel-viewport {
     overflow-x: auto;
     scrollbar-width: none;
@@ -429,7 +433,7 @@
     overflow: visible;
   }
   .album-carousel.is-carousel .album-carousel-viewport {
-    padding: 22px var(--album-carousel-edge) 54px;
+    padding: var(--album-carousel-padding-top) var(--album-carousel-edge) var(--album-carousel-padding-bottom);
     background: linear-gradient(180deg, transparent 68%, rgba(225, 232, 255, .045) 82%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent, #000 var(--album-carousel-edge), #000 calc(100% - var(--album-carousel-edge)), transparent);
   }
@@ -449,31 +453,23 @@
   .album-carousel.is-carousel .tile.album-tile:hover {
     box-shadow: 0 15px 28px rgba(3, 8, 22, .4);
   }
-  .album-carousel-arrow {
+  .album-carousel .album-carousel-arrow {
     position: absolute;
     z-index: 3;
-    top: 50%;
+    top: calc(50% + (var(--album-carousel-padding-top) - var(--album-carousel-padding-bottom)) / 2);
     display: grid;
     place-items: center;
     width: 42px;
     height: 42px;
-    margin-top: -21px;
+    transform: translateY(-50%);
     padding: 0;
-    border: 1px solid rgba(220, 228, 255, .15);
-    border-radius: 50%;
-    color: #fff;
-    background: rgba(34, 46, 76, .86);
-    box-shadow: 0 4px 16px rgba(3, 8, 22, .32), inset 0 1px 0 rgba(255,255,255,.1);
-    backdrop-filter: blur(12px);
-    transition: transform .18s ease, background .18s ease;
   }
-  .album-carousel-arrow:hover { transform: scale(1.06); background: rgba(74, 82, 139, .95); }
   .album-carousel-arrow .icon { width: 20px; height: 20px; }
   .album-carousel-back { left: 8px; }
   .album-carousel-back .icon { transform: rotate(180deg); }
   .album-carousel-forward { right: 8px; }
   @media (max-width: 767px) {
-    .album-carousel-arrow { width: 36px; height: 36px; margin-top: -18px; }
+    .album-carousel .album-carousel-arrow { width: 36px; height: 36px; }
     .album-carousel-back { left: 4px; }
     .album-carousel-forward { right: 4px; }
   }

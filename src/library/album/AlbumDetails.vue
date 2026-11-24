@@ -173,7 +173,13 @@
           this.album = await this.$api.getAlbumDetails(this.id)
         } catch {
           this.loadFailed = true
+          return
         }
+        this.$api.enrichAlbum(this.album).then(album => {
+          this.album = album
+        }).catch(() => {
+          // Optional metadata can be unavailable while library tracks remain playable.
+        })
       },
       playNow() {
         return this.playerStore.playNow(this.tracks)

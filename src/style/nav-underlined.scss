@@ -19,7 +19,8 @@ ul.nav-underlined li a {
 }
 
 ul.nav-underlined li a,
-.nav-pill {
+.nav-pill,
+.nav-pill-neutral {
   padding: .45rem 1rem;
   border: 1px solid rgba(214, 224, 255, .07);
   border-radius: 999px;
@@ -36,7 +37,10 @@ ul.nav-underlined li a,
   border-color: rgba(214, 224, 255, .16);
   background: rgba(188, 203, 242, .16);
   }
+}
 
+ul.nav-underlined li a,
+.nav-pill {
   &.active, &.router-link-active, &[aria-checked='true'] {
     color: white;
     border-color: rgba(var(--app-accent-rgb), .42);
@@ -49,6 +53,19 @@ ul.nav-underlined li a,
   &.active:hover, &.router-link-active:hover, &[aria-checked='true']:hover {
     color: white;
     background: linear-gradient(120deg, rgba(var(--app-accent-rgb), .48), rgba(var(--app-accent-rgb), .25));
+  }
+}
+
+:where(.page-banner) .banner-copy .nav-underlined a,
+:where(.page-banner) .banner-copy .nav-pill,
+.nav-pill-neutral {
+  background: color-mix(in srgb, var(--app-accent) 14%, var(--app-background-surface));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+
+  &:is(:hover, :focus-visible) {
+    border-color: rgba(var(--app-accent-rgb), .42);
+    background: color-mix(in srgb, var(--app-accent) 26%, var(--app-background-surface));
   }
 }
 

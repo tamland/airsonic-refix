@@ -1,31 +1,81 @@
 <template>
-  <VueSlider
-    v-bind="$attrs"
-    :model-value="progress"
-    :min="0"
-    :max="1"
-    :interval="0.00001"
-    :lazy="true"
-    :contained="true"
-    :disabled="playerStore.duration <= 0"
-    :dot-options="{tooltip: 'always'}"
-    :tooltip-formatter="formatter"
-    @change="seek"
-  />
+  <div ref="timeline" class="progress-bar-control">
+    <div v-if="bars.length" class="waveform" :style="{ '--progress': progress, '--bar-count': bars.length }" aria-hidden="true">
+      <span
+        v-for="(level, index) in bars"
+        :key="index"
+        class="waveform-bar"
+        :style="{ '--bar-index': index, height: `${level * 100}%` }"
+      />
+    </div>
+    <VueSlider
+      :class="{ 'waveform-active': bars.length }"
+      :model-value="progress"
+      :min="0"
+      :max="1"
+      :interval="0.00001"
+      :height="3"
+      :dot-size="10"
+      :lazy="true"
+      :contained="!bars.length"
+      :disabled="playerStore.duration <= 0"
+      :dot-options="{tooltip: 'always'}"
+      :tooltip-formatter="formatter"
+      @change="seek"
+    />
+  </div>
 </template>
 <script lang="ts">
-  import { defineComponent } from 'vue'
+  import { computed, defineComponent, ref, shallowRef, watch } from 'vue'
+  import { useElementSize } from '@vueuse/core'
   import VueSlider from 'vue-slider-component'
   import { formatDuration } from '@/shared/utils'
   import { usePlayerStore } from '@/player/store'
+  import { loadWaveform } from '@/player/waveform'
 
   export default defineComponent({
     components: {
       VueSlider,
     },
     setup() {
+      const playerStore = usePlayerStore()
+      const waveform = shallowRef<number[]>([])
+      const timeline = ref<HTMLElement | null>(null)
+      const { width } = useElementSize(timeline)
+      const bars = computed(() => {
+        const levels = waveform.value
+        if (!levels.length) return []
+
+        const count = Math.floor((width.value + 1) / 2)
+        return Array.from({ length: count }, (_, index) => {
+          const start = Math.floor(index * levels.length / count)
+          const end = Math.floor((index + 1) * levels.length / count)
+          return Math.max(...levels.slice(start, Math.max(start + 1, end)))
+        })
+      })
+
+      watch(
+        () => playerStore.track?.isStream ? undefined : playerStore.track?.url,
+        async(url, _previousUrl, onCleanup) => {
+          waveform.value = []
+          if (!url) return
+
+          const controller = new AbortController()
+          onCleanup(() => controller.abort())
+          try {
+            const levels = await loadWaveform(url, controller.signal)
+            if (!controller.signal.aborted) waveform.value = levels
+          } catch {
+            // Keep the standard timeline if the audio cannot be analysed.
+          }
+        },
+        { immediate: true }
+      )
+
       return {
-        playerStore: usePlayerStore(),
+        playerStore,
+        timeline,
+        bars,
       }
     },
     computed: {
@@ -46,10 +96,38 @@
   })
 </script>
 <style scoped>
+  .progress-bar-control {
+    position: relative;
+    flex: 1;
+    min-width: 35px;
+  }
+
+  .waveform {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--bar-count), 1px);
+    column-gap: 1px;
+    align-items: center;
+    height: 22px;
+    margin: auto 0;
+    pointer-events: none;
+  }
+
+  .waveform-bar {
+    --played: calc((var(--progress) * var(--bar-count) - var(--bar-index)) * 100%);
+    border-radius: 1px;
+    background: linear-gradient(to right, var(--app-accent) var(--played), rgba(210, 219, 245, .34) var(--played));
+  }
+
+  .vue-slider.waveform-active {
+    &:deep(.vue-slider-rail),
+    &:deep(.vue-slider-process) {
+      background: transparent !important;
+    }
+  }
+
   .vue-slider {
-    height: 4px !important;
-    padding: 12px 0 !important;
-    margin-bottom: -12px !important;
     cursor: pointer;
 
     /* rail */
@@ -63,12 +141,6 @@
     }
 
     /* dot handle */
-    &:not(:hover) :deep(.vue-slider-dot-handle) {
-      display: none;
-    }
-    &:hover :deep(.vue-slider-dot-handle) {
-      display: block;
-    }
     &:deep(.vue-slider-dot-handle)  {
       background-color: var(--bs-primary);
     }
