@@ -96,7 +96,7 @@ $ pnpm dev
 
 Choose a language on the login screen or in the account menu. Without a saved choice or a configured deployment locale, the app uses the first supported language in the browser's preferences and falls back to English.
 
-The language menu includes all 24 official EU languages and both Simplified and Traditional Chinese. Each catalog covers the full interface.
+The language menu includes Afrikaans, all 24 official EU languages, and both Simplified and Traditional Chinese. Each catalog covers the full interface.
 
 To add a language, copy [the English catalog](src/shared/locales/en.json) into a new locale file and register it in [the locale setup](src/shared/i18n.ts). Keep the message keys and named placeholders, such as `{count}`. Plural messages use the categories from `Intl.PluralRules` and require an `other` form. Missing messages fall back to English.
 

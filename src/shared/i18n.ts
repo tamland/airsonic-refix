@@ -1,6 +1,7 @@
 import { computed, ref, watchEffect } from 'vue'
 import type { App } from 'vue'
 import { config } from './config'
+import af from './locales/af.json'
 import bg from './locales/bg.json'
 import cs from './locales/cs.json'
 import da from './locales/da.json'
@@ -36,6 +37,7 @@ type PluralKey = KeysOf<PluralMessage>
 type Parameters = Record<string, string | number | null | undefined>
 
 const catalogs: Record<string, Partial<Record<keyof Catalog, string | PluralMessage>>> = {
+  af,
   bg,
   cs,
   da,
@@ -64,6 +66,7 @@ const catalogs: Record<string, Partial<Record<keyof Catalog, string | PluralMess
   'zh-Hant': zhHant,
 }
 export const languages = [
+  { code: 'af', name: 'Afrikaans' },
   { code: 'bg', name: 'Български' },
   { code: 'cs', name: 'Čeština' },
   { code: 'da', name: 'Dansk' },
