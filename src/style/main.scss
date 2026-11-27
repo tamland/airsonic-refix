@@ -212,6 +212,20 @@ body { background-color: var(--app-background); }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 6px 16px rgba(4, 9, 24, .2);
 }
 
+.banner-copy .btn:is(.btn-transparent, .btn-link):not(.overflow-menu-toggle) {
+  border-color: rgba(var(--app-accent-rgb), .34) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--app-accent) 24%, var(--app-background-surface)),
+    color-mix(in srgb, var(--app-accent) 12%, var(--app-background-surface))) !important;
+}
+.banner-copy .btn:is(.btn-transparent, .btn-link):not(.overflow-menu-toggle):is(:hover, :focus-visible, :active) {
+  border-color: rgba(var(--app-accent-rgb), .58) !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--app-accent) 36%, var(--app-background-surface)),
+    color-mix(in srgb, var(--app-accent) 22%, var(--app-background-surface))) !important;
+}
+
 .app-modal-header {
   position: relative;
   padding-right: calc(var(--bs-modal-header-padding-x) + 42px);

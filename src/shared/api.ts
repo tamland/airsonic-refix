@@ -120,6 +120,7 @@ export interface Directory {
   tracks: Track[]
   directories: {
     id: string
+    albumId?: string
     name: string
   }[]
 }
@@ -535,7 +536,7 @@ export class API {
 
     const directories = items
       .filter((item: any) => item.isDir)
-      .map((item: any) => ({ id: item.id, name: item.title }))
+      .map((item: any) => ({ id: item.id, name: item.title, albumId: item.albumId }))
 
     const tracks = items
       .filter((item: any) => !item.isDir && item.type === 'music' && item?.duration > 0)
