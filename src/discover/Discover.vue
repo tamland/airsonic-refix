@@ -97,8 +97,7 @@
         const hour = new Date().getHours()
         if (hour >= 5 && hour < 12) return this.$t('goodMorning')
         if (hour >= 12 && hour < 17) return this.$t('goodAfternoon')
-        if (hour >= 17 && hour < 22) return this.$t('goodEvening')
-        return this.$t('welcomeBack')
+        return this.$t('goodEvening')
       }
     },
     created() {
