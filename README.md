@@ -50,10 +50,10 @@ Enter the URL and credentials for your subsonic compatible server, or use one of
 ### Docker
 
 ```
-$ docker run -d -p 8080:80 tamland/airsonic-refix:latest
+$ docker run -d -p 8080:8080 tamland/airsonic-refix:latest
 ```
 
-You can now access the application at http://localhost:8080/
+You can now access the application at http://localhost:8080/. The container runs as the non-root `nginx` user and listens on port `8080` inside the container. Update existing port mappings that target container port `80` to target `8080`.
 
 Environment variables:
 - `SERVER_URL` (Optional): The backend server URL. When set the server input on the login page will not be displayed.
@@ -62,7 +62,7 @@ Environment variables:
 For example, start the container with Dutch as the default language.
 
 ```sh
-docker run -d -p 8080:80 -e LOCALE=nl tamland/airsonic-refix:latest
+docker run -d -p 8080:8080 -e LOCALE=nl tamland/airsonic-refix:latest
 ```
 
 
