@@ -46,7 +46,7 @@
     }
     .app-main:has(.discover-home) { --discover-inline-padding: 0px; }
   }
-  @media (max-width: 575px) {
+  @media (max-width: 991px) {
     .app-main {
       --player-clearance: 128px;
       margin-bottom: var(--player-clearance);
