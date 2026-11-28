@@ -21,7 +21,7 @@
       <div v-if="currentTrack" class="artwork-banner-content">
         <div v-if="currentTrack.image" class="artwork-banner-artwork">
           <img :src="currentTrack.image" :alt="currentTrack.album || currentTrack.title">
-          <span class="artwork-banner-artwork-tint now-playing-artwork-tint" aria-hidden="true" />
+          <span class="artwork-banner-artwork-tint" aria-hidden="true" />
         </div>
         <div class="artwork-banner-details">
           <h2 v-if="currentTrack.artists.some(artist => artist.name)" class="album-artists">
@@ -291,10 +291,6 @@
 </script>
 <style scoped src="@/shared/components/artwork-banner.css"></style>
 <style scoped>
-  .artwork-banner-artwork:hover .now-playing-artwork-tint {
-    opacity: var(--app-artwork-tint-opacity);
-  }
-
   .queue-table {
     --queue-drag-handle-width: 24px;
     --track-number-header-inset: var(--queue-drag-handle-width);
