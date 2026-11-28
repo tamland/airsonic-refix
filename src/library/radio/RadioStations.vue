@@ -1,23 +1,67 @@
 <template>
   <ContentLoader v-slot :loading="items === null">
-    <PageBanner :title="$t('radio')" />
-    <div class="d-flex justify-content-end align-items-start mb-2">
-      <b-button variant="transparent" :disabled="unsupported" @click="openAddModal">
-        <Icon icon="plus" />
-      </b-button>
-    </div>
+    <PageBanner class="radio-banner" :title="$t('radio')" :eyebrow="$t('internetRadio')">
+      <div v-if="items !== null && !unsupported" class="d-flex flex-wrap gap-2 mt-3">
+        <BannerCountPill icon="radio" label="radioStationCount" :count="items.length" />
+      </div>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+        <ul class="nav-underlined mb-0">
+          <li>
+            <router-link :to="{ name: 'radio' }">
+              {{ $t('aZ') }}
+            </router-link>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <LibraryViewToggle v-model="mainStore.radioListView" />
+          <b-button variant="transparent" :title="$t('addRadioStation')" :aria-label="$t('addRadioStation')" :disabled="unsupported" @click="openAddModal">
+            <Icon icon="plus" />
+          </b-button>
+        </div>
+      </div>
+    </PageBanner>
 
-    <TrackList v-if="items.length > 0" :tracks="items" no-artist no-album no-duration>
-      <template #context-menu="{ item }">
-        <DropdownItem icon="edit" @click="openEditModal(item)">
-          {{ $t('edit') }}
-        </DropdownItem>
-        <hr class="dropdown-divider">
-        <DropdownItem icon="x" variant="danger" @click="deleteRadioStation(item)">
-          {{ $t('delete') }}
-        </DropdownItem>
-      </template>
-    </TrackList>
+    <AlphabeticalSections
+      v-if="stations.length"
+      v-slot="{ items: group }"
+      :items="stations"
+      :label="$t('jumpToRadioStationsByName')"
+      item-name="radio stations"
+    >
+      <Tiles class="radio-station-tiles" square :list-view="mainStore.radioListView">
+        <Tile
+          v-for="station in group"
+          :key="station.id"
+          :title="station.title"
+          :text="station.description"
+          overlay-caption
+          @activate="playStation(station)"
+        >
+          <template #artwork>
+            <span class="radio-station-artwork">
+              <Icon icon="radio" aria-hidden="true" />
+            </span>
+          </template>
+          <template #actions>
+            <OverflowMenu>
+              <DropdownItem icon="plus" @click="playerStore.setNextInQueue([station])">
+                {{ $t('playNext') }}
+              </DropdownItem>
+              <DropdownItem icon="plus" @click="playerStore.addToQueue([station])">
+                {{ $t('addToQueue') }}
+              </DropdownItem>
+              <DropdownItem icon="edit" @click="openEditModal(station)">
+                {{ $t('edit') }}
+              </DropdownItem>
+              <hr class="dropdown-divider">
+              <DropdownItem icon="x" variant="danger" @click="deleteRadioStation(station)">
+                {{ $t('delete') }}
+              </DropdownItem>
+            </OverflowMenu>
+          </template>
+        </Tile>
+      </Tiles>
+    </AlphabeticalSections>
     <EmptyIndicator v-else-if="unsupported" :label="$t('notSupported')" />
     <EmptyIndicator v-else />
 
@@ -44,26 +88,44 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
-  import { RadioStation, UnsupportedOperationError } from '@/shared/api'
+  import { orderBy } from 'lodash-es'
+  import { type RadioStation, type Track, UnsupportedOperationError } from '@/shared/api'
+  import AlphabeticalSections from '@/library/AlphabeticalSections.vue'
+  import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
+  import { usePlayerStore } from '@/player/store'
+  import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import BannerCountPill from '@/shared/components/BannerCountPill.vue'
   import ContentLoader from '@/shared/components/ContentLoader.vue'
   import EditModal from '@/shared/components/EditModal.vue'
-  import TrackList from '@/library/track/TrackList.vue'
+  import OverflowMenu from '@/shared/components/OverflowMenu.vue'
 
   export default defineComponent({
     components: {
+      AlphabeticalSections,
+      BannerCountPill,
       PageBanner,
-      TrackList,
       ContentLoader,
       EditModal,
+      LibraryViewToggle,
+      OverflowMenu,
+    },
+    setup() {
+      return { mainStore: useMainStore(), playerStore: usePlayerStore() }
     },
     data() {
       return {
-        items: null as null | RadioStation[],
+        items: null as null | (Track & RadioStation)[],
         unsupported: false,
         modalVisible: false,
         editItem: {},
       }
+    },
+    computed: {
+      stations() {
+        return orderBy(this.items, station => station.title.toLowerCase())
+          .map((station, index) => ({ ...station, name: station.title, track: index + 1 }))
+      },
     },
     async created() {
       try {
@@ -78,15 +140,24 @@
       }
     },
     methods: {
+      async playStation(station: Track) {
+        if (station.id === this.playerStore.trackId) {
+          if (this.playerStore.isPlaying) return this.playerStore.pause()
+          await this.playerStore.resume()
+        } else {
+          await this.playerStore.playTrackList(this.stations, this.stations.findIndex(item => item.id === station.id))
+        }
+        return this.$router.push({ name: 'queue' })
+      },
       openAddModal() {
         this.editItem = {}
         this.modalVisible = true
       },
-      openEditModal(item: RadioStation) {
+      openEditModal(item: Track) {
         this.editItem = item
         this.modalVisible = true
       },
-      deleteRadioStation(item: RadioStation) {
+      deleteRadioStation(item: Track) {
         this.$api.deleteRadioStation(item.id)
         this.items = this.items!.filter(x => x.id !== item.id)
       },
@@ -101,3 +172,26 @@
     },
   })
 </script>
+
+<style scoped>
+  .radio-banner :deep(.banner-copy) { width: 100%; }
+  .radio-station-artwork {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--app-accent-soft);
+  }
+  .radio-station-tiles:not(.tiles-list) .radio-station-artwork {
+    font-size: clamp(1.75rem, 5vw, 3rem);
+  }
+  .radio-station-tiles:not(.tiles-list) :deep(.tile-actions) {
+    position: absolute;
+    inset-block-start: .5rem;
+    inset-inline-end: .5rem;
+  }
+  .radio-station-tiles :deep(.tile:has(.dropdown-menu.show)) {
+    overflow: visible;
+    z-index: 5;
+  }
+</style>

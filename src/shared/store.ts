@@ -24,6 +24,8 @@ export const useMainStore = defineStore('main', {
     artistListView: listViewPreference('settings.artistListView'),
     genreListView: listViewPreference('settings.genreListView'),
     playlistListView: listViewPreference('settings.playlistListView'),
+    radioListView: listViewPreference('settings.radioListView'),
+    podcastListView: listViewPreference('settings.podcastListView'),
     artistAlbumSortOrder: computed({
       get: (): 'desc' | 'asc' => getPreference('settings.artistAlbumSortOrder') === 'asc' ? 'asc' : 'desc',
       set: (value: 'desc' | 'asc') => setPreference('settings.artistAlbumSortOrder', value),

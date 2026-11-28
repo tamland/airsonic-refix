@@ -19,7 +19,11 @@
           </slot>
         </div>
       </div>
-      <router-link class="tile-link-overlay" :to="to" :aria-label="title || $t('openItem')" />
+      <router-link v-if="to" class="tile-link-overlay" :to="to" :aria-label="title || $t('openItem')" />
+      <button v-else type="button" class="tile-link-overlay tile-action-overlay" :aria-label="title" @click="$emit('activate')" />
+      <div v-if="$slots.actions" class="tile-actions">
+        <slot name="actions" />
+      </div>
       <template #context-menu>
         <slot name="context-menu" />
       </template>
@@ -36,8 +40,9 @@
       tintArtwork: { type: Boolean, default: false },
       title: { type: String, default: '' },
       text: { type: String, default: '' },
-      to: { type: [String, Object], required: true },
+      to: { type: [String, Object], default: null },
     },
+    emits: ['activate'],
   })
 </script>
 <style>
@@ -76,6 +81,9 @@
   .tile.tile-tinted:hover .tile-img::after { opacity: 0; }
   .tile-context { position: relative; display: block; }
   .tile-link-overlay { position: absolute; z-index: 3; inset: 0; border-radius: inherit; }
+  .tile-action-overlay { border: 0; background: transparent; }
+  .tile-action-overlay:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .tile-actions { position: relative; z-index: 4; margin-inline-start: auto; }
   .tile .tile-img img { transition: transform .35s ease; }
   .tile:hover .tile-img img { transform: scale(1.035); }
   .tile .card-body {

@@ -42,6 +42,13 @@
     "other": "{count} albums"
   },
   "albumLibrary": "Album library",
+  "artistLibrary": "Artist library",
+  "genreLibrary": "Genre library",
+  "internetRadio": "Internet radio",
+  "fileBrowser": "File browser",
+  "savedMusic": "Saved music",
+  "configuration": "Configuration",
+  "track": "Track",
   "albums": "Albums",
   "appName": "Airsonic (refix)",
   "artist": "Artist",
@@ -105,6 +112,10 @@
   "format": "Format",
   "genre": "Genre",
   "genres": "Genres",
+  "genreCount": {
+    "one": "{count} genre",
+    "other": "{count} genres"
+  },
   "goodAfternoon": "Good afternoon",
   "goodEvening": "Good evening",
   "goodMorning": "Good morning",
@@ -112,6 +123,8 @@
   "homePageUrl": "Home Page URL",
   "jumpToAlbumsByTitle": "Jump to albums by title",
   "jumpToArtistsByName": "Jump to artists by name",
+  "jumpToGenresByName": "Jump to genres by name",
+  "jumpToRadioStationsByName": "Jump to radio stations by name",
   "jumpToLetter": "Jump to {letter}",
   "language": "Language",
   "length": "Length {value}",
@@ -153,15 +166,27 @@
   "playlist": "Playlist",
   "playlistLibrary": "Playlist library",
   "playlists": "Playlists",
+  "playlistCount": {
+    "one": "{count} playlist",
+    "other": "{count} playlists"
+  },
   "playNext": "Play next",
   "podcast": "Podcast",
   "podcastLibrary": "Podcast library",
   "podcasts": "Podcasts",
+  "podcastCount": {
+    "one": "{count} podcast",
+    "other": "{count} podcasts"
+  },
   "previous": "Previous",
   "previousAlbums": "Previous albums",
   "public": "Public",
   "queue": "Queue",
   "radio": "Radio",
+  "radioStationCount": {
+    "one": "{count} radio station",
+    "other": "{count} radio stations"
+  },
   "random": "Random",
   "randomAlbums": "Random Albums",
   "randomPlaylist": "Random playlist",
@@ -185,6 +210,9 @@
   "scanMediaFolders": "Scan media folders",
   "scanning": "Scanning…",
   "searchResults": "Search results",
+  "searchTitle": "Results for",
+  "albumSearchTitle": "Albums matching",
+  "artistSearchTitle": "Artists matching",
   "searchYourMusic": "Search your music…",
   "seeAll": "See all",
   "server": "Server",

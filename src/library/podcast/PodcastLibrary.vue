@@ -1,6 +1,9 @@
 <template>
   <div>
     <PageBanner class="podcast-banner" :title="$t('podcasts')" :eyebrow="$t('podcastLibrary')">
+      <div v-if="items !== null && !unsupported" class="d-flex flex-wrap gap-2 mt-3">
+        <BannerCountPill icon="podcast" label="podcastCount" :count="items.length" />
+      </div>
       <div class="podcast-banner-controls">
         <ul class="nav-underlined mb-0">
           <li>
@@ -14,8 +17,9 @@
             </router-link>
           </li>
         </ul>
-        <div class="podcast-banner-actions">
-          <b-button variant="transparent" class="me-2" :title="$t('addPodcast')" @click="showAddModal = true">
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <LibraryViewToggle v-model="mainStore.podcastListView" />
+          <b-button variant="transparent" :title="$t('addPodcast')" @click="showAddModal = true">
             <Icon icon="plus" />
           </b-button>
           <b-button icon="refresh" variant="transparent" @click="refresh()">
@@ -25,7 +29,7 @@
       </div>
     </PageBanner>
     <ContentLoader v-slot :loading="items === null">
-      <Tiles v-if="items.length > 0" square>
+      <Tiles v-if="items.length > 0" square :list-view="mainStore.podcastListView">
         <Tile v-for="item in sortedItems" :key="item.id"
               :image="item.image"
               overlay-caption
@@ -48,16 +52,24 @@
   import { defineComponent } from 'vue'
   import { orderBy } from 'lodash-es'
   import AddPodcastModal from '@/library/podcast/AddPodcastModal.vue'
+  import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import BannerCountPill from '@/shared/components/BannerCountPill.vue'
   import { UnsupportedOperationError } from '@/shared/api'
+  import { useMainStore } from '@/shared/store'
 
   export default defineComponent({
     components: {
+      BannerCountPill,
       AddPodcastModal,
+      LibraryViewToggle,
       PageBanner,
     },
     props: {
       sort: { type: String, default: 'a-z' },
+    },
+    setup() {
+      return { mainStore: useMainStore() }
     },
     data() {
       return {
@@ -103,7 +115,6 @@
 <style scoped>
   .podcast-banner :deep(.banner-copy) { width: 100%; }
   .podcast-banner-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
-  .podcast-banner-actions { display: flex; flex: none; align-items: center; }
   @media (max-width: 767px) {
     .podcast-banner-controls { flex-wrap: wrap; }
   }

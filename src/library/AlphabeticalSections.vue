@@ -1,5 +1,6 @@
 <template>
-  <div class="alphabetical-sections">
+  <slot v-if="ungrouped || items.length <= 20" :items="items" />
+  <div v-else class="alphabetical-sections">
     <nav class="alphabet-index" :aria-label="label">
       <button
         v-for="letter in alphabet"
@@ -31,6 +32,7 @@
 
   const props = defineProps<{
     items: readonly Item[]
+    ungrouped?: boolean
     label: string
     itemName: string
     hasMore?: boolean

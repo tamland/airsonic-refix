@@ -1,6 +1,6 @@
 <template>
   <section class="admin-page">
-    <PageBanner :title="$t('settings')" />
+    <PageBanner :title="$t('settings')" :eyebrow="$t('configuration')" />
     <div class="admin-settings">
       <div class="settings-navigation" role="group" :aria-label="$t('settings')">
         <button

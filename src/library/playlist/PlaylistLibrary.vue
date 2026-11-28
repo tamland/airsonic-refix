@@ -1,6 +1,9 @@
 <template>
   <div>
     <PageBanner class="playlist-library-banner" :title="$t('playlists')" :eyebrow="$t('playlistLibrary')">
+      <div v-if="!loading" class="d-flex flex-wrap gap-2 mt-3">
+        <BannerCountPill icon="playlist" label="playlistCount" :count="items.length" />
+      </div>
       <div class="playlist-library-controls">
         <ul class="nav-underlined mb-0">
           <li>
@@ -62,6 +65,7 @@
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import BannerCountPill from '@/shared/components/BannerCountPill.vue'
   import { orderBy, sampleSize } from 'lodash-es'
   import ArtworkMosaic from '@/shared/components/ArtworkMosaic.vue'
   import type { Playlist } from '@/shared/api'
@@ -70,6 +74,7 @@
 
   export default defineComponent({
     components: {
+      BannerCountPill,
       ArtworkMosaic,
       CreatePlaylistModal,
       LibraryViewToggle,

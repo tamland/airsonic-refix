@@ -508,14 +508,14 @@ export class API {
     }
   }
 
-  async getRadioStations(): Promise<RadioStation[]> {
+  async getRadioStations(): Promise<(Track & RadioStation)[]> {
     const response = await this.fetch('rest/getInternetRadioStations')
     return (response?.internetRadioStations?.internetRadioStation || [])
       .map((item: any, idx: number) => ({ ...item, track: idx + 1 }))
       .map(this.normalizeRadioStation, this)
   }
 
-  async addRadioStation(title: string, url: string, description?: string): Promise<RadioStation[]> {
+  async addRadioStation(title: string, url: string, description?: string) {
     const params = {
       name: title ?? '',
       streamUrl: url,
@@ -525,7 +525,7 @@ export class API {
     return await this.getRadioStations()
   }
 
-  async updateRadioStation(item: RadioStation): Promise<RadioStation[]> {
+  async updateRadioStation(item: RadioStation) {
     const params = {
       id: item.id.replace('radio-', ''),
       name: item.title ?? '',

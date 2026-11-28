@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageBanner :title="$t('files')" />
+    <PageBanner :title="$t('files')" :eyebrow="$t('fileBrowser')" />
     <div class="directory-browser">
       <section class="border rounded p-2" :aria-label="$t('folders')">
         <template v-for="folder in folders" :key="folder.path">

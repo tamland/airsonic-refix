@@ -34,7 +34,7 @@ type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: str
 type Catalog = typeof en
 type KeysOf<T> = { [K in keyof Catalog]: Catalog[K] extends T ? K : never }[keyof Catalog]
 export type MessageKey = KeysOf<string>
-type PluralKey = KeysOf<PluralMessage>
+export type PluralKey = KeysOf<PluralMessage>
 type Parameters = Record<string, string | number | null | undefined>
 
 const catalogs: Record<string, Partial<Record<keyof Catalog, string | PluralMessage>>> = {

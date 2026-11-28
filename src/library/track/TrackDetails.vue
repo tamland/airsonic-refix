@@ -1,7 +1,7 @@
 <template>
   <ContentLoader :loading="loading">
     <template v-if="track">
-      <PageBanner :title="track.title" />
+      <PageBanner :title="track.title" :eyebrow="$t('track')" />
       <TrackList :tracks="[track]" show-format />
     </template>
     <template v-else>

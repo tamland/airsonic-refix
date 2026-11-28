@@ -1,6 +1,9 @@
 <template>
   <div>
     <PageBanner class="album-library-banner" :title="sort === 'random' ? $t('randomAlbums') : $t('albums')" :eyebrow="$t('albumLibrary')">
+      <div v-if="albumCount !== null" class="d-flex flex-wrap gap-2 mt-3">
+        <BannerCountPill icon="album" label="albumCount" :count="albumCount" />
+      </div>
       <div class="album-library-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li v-for="{ value, text } in options" :key="value">
@@ -21,10 +24,12 @@
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import BannerCountPill from '@/shared/components/BannerCountPill.vue'
   import { AlbumSort } from '@/shared/api'
 
   export default defineComponent({
     components: {
+      BannerCountPill,
       PagedAlbumList,
       LibraryViewToggle,
       PageBanner,
@@ -35,6 +40,9 @@
     setup() {
       return { mainStore: useMainStore() }
     },
+    data() {
+      return { albumCount: null as number | null }
+    },
     computed: {
       options() {
         return [
@@ -44,6 +52,14 @@
           { text: this.$t('mostPlayed'), value: 'most-played' },
           { text: this.$t('random'), value: 'random' },
         ]
+      }
+    },
+    async created() {
+      try {
+        const { albums } = await this.$api.getAlbumAndTrackCounts()
+        this.albumCount = albums
+      } catch {
+        // The album list can still load if the library count is unavailable.
       }
     },
     methods: {

@@ -1,6 +1,9 @@
 <template>
   <div>
-    <PageBanner class="sort-banner" :title="$t('artists')">
+    <PageBanner class="sort-banner" :title="$t('artists')" :eyebrow="$t('artistLibrary')">
+      <div v-if="!loading" class="d-flex flex-wrap gap-2 mt-3">
+        <BannerCountPill icon="artist" label="artistCount" :count="items.length" />
+      </div>
       <div class="sort-banner-controls d-flex flex-wrap align-items-center justify-content-between gap-3">
         <ul class="nav-underlined mb-0">
           <li>
@@ -39,11 +42,13 @@
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import BannerCountPill from '@/shared/components/BannerCountPill.vue'
   import { Artist } from '@/shared/api'
   import { orderBy } from 'lodash-es'
 
   export default defineComponent({
     components: {
+      BannerCountPill,
       ArtistList,
       AlphabeticalSections,
       LibraryViewToggle,

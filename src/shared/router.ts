@@ -173,6 +173,7 @@ export function setupRouter(auth: AuthService) {
         props: (route) => ({
           ...route.params,
           ...route.query,
+          sort: route.params.type === 'artist' && route.query.sort === 'most-albums' ? 'most-albums' : 'a-z',
         })
       },
     ],
