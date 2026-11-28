@@ -41,6 +41,10 @@
   "albums": "Albums",
   "appName": "Airsonic (refix)",
   "artist": "Artist",
+  "artistCount": {
+    "one": "{count} artist",
+    "other": "{count} artists"
+  },
   "artists": "Artists",
   "artistTracks": "Artist Tracks",
   "aZ": "A-Z",
@@ -158,6 +162,7 @@
   "randomPlaylist": "Random playlist",
   "recentlyAdded": "Recently added",
   "recentlyPlayed": "Recently played",
+  "playedByOthersInPastHour": "Played by others in the past hour",
   "recentlyUpdated": "Recently updated",
   "refreshEpisodes": "Refresh episodes",
   "releaseYear": "Release year {value}",

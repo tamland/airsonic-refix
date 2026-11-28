@@ -350,6 +350,32 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
   }
   audio.setPlaybackRate(playerStore.playbackRate)
 
+  // Update now playing
+  watch(
+    () => playerStore.trackId,
+    () => {
+      const track = playerStore.track
+      if (track && !track.isStream) {
+        return api.updateNowPlaying(track.id)
+      }
+    })
+
+  // Scrobble
+  watch(
+    () => playerStore.currentTime,
+    () => {
+      if (
+        playerStore.track && !playerStore.scrobbled && playerStore.duration > 30 &&
+        playerStore.currentTime / playerStore.duration > 0.7
+      ) {
+        const { id, isStream } = playerStore.track
+        if (!isStream) {
+          playerStore.scrobbled = true
+          return api.scrobble(id)
+        }
+      }
+    })
+
   if (mediaSession) {
     mediaSession.setActionHandler('play', () => {
       playerStore.resume()
@@ -389,32 +415,6 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
     //     });
     //   }
     // }
-
-    // Update now playing
-    watch(
-      () => playerStore.trackId,
-      () => {
-        const track = playerStore.track
-        if (track && !track.isStream) {
-          return api.updateNowPlaying(track.id)
-        }
-      })
-
-    // Scrobble
-    watch(
-      () => playerStore.currentTime,
-      () => {
-        if (
-          playerStore.track && !playerStore.scrobbled && playerStore.duration > 30 &&
-          playerStore.currentTime / playerStore.duration > 0.7
-        ) {
-          const { id, isStream } = playerStore.track
-          if (!isStream) {
-            playerStore.scrobbled = true
-            return api.scrobble(id)
-          }
-        }
-      })
 
     // Save play queue
     const maxDuration = 10_000

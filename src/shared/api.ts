@@ -1,5 +1,5 @@
 import { AuthService } from '@/auth/service'
-import { map, max, orderBy, startCase, sumBy, uniqBy } from 'lodash-es'
+import { map, max, orderBy, shuffle, startCase, sumBy, uniqBy } from 'lodash-es'
 import { toQueryString } from '@/shared/utils'
 
 export type AlbumSort =
@@ -255,6 +255,23 @@ export class API {
       .map(this.normalizeArtist, this)
   }
 
+  async getAlbumAndTrackCounts(): Promise<{ albums: number; tracks: number }> {
+    const size = 500
+    let albums = 0
+    let tracks = 0
+    while (true) {
+      const response = await this.fetch('rest/getAlbumList2', {
+        type: 'alphabeticalByName',
+        size,
+        offset: albums,
+      })
+      const page: { songCount: number }[] = response.albumList2?.album ?? []
+      albums += page.length
+      tracks += sumBy(page, 'songCount')
+      if (page.length < size) return { albums, tracks }
+    }
+  }
+
   async getAlbums(sort: AlbumSort, size: number, offset = 0): Promise<Album[]> {
     const type = {
       'a-z': 'alphabeticalByName',
@@ -290,6 +307,22 @@ export class API {
         yield tracks
       }
     }
+  }
+
+  async getAlbumsPlayedByOthers(size: number): Promise<Album[]> {
+    const response = await this.fetch('rest/getNowPlaying')
+    const entries: { username?: string, albumId?: string, minutesAgo: number }[] = response.nowPlaying?.entry ?? []
+    const username = this.auth.username.toLowerCase()
+    const albumIds = new Set<string>()
+    for (const entry of entries) {
+      if (entry.albumId && entry.username && entry.username.toLowerCase() !== username &&
+          entry.minutesAgo >= 0 && entry.minutesAgo < 60) {
+        albumIds.add(entry.albumId)
+      }
+    }
+
+    const albums = await Promise.allSettled(shuffle([...albumIds]).slice(0, size).map(id => this.getAlbumDetails(id)))
+    return albums.flatMap(result => result.status === 'fulfilled' ? [result.value] : [])
   }
 
   async getAlbumDetails(id: string): Promise<Album> {
