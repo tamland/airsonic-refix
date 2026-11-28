@@ -31,7 +31,7 @@
             :active="item.id === playingTrackId && isPlaying"
             :value="item.track || index + 1"
           />
-          <CellTitle :track="item" />
+          <CellTitle :track="item" :show-artwork="showArtwork" />
           <CellArtist v-if="!noArtist" :track="item" />
           <CellAlbum v-if="!noAlbum" :track="item" />
           <CellDuration v-if="!noDuration" :track="item" />
@@ -73,6 +73,7 @@
     props: {
       tracks: { type: Array as PropType<Track[]>, required: true },
       showDiscHeadings: { type: Boolean, default: false },
+      showArtwork: { type: Boolean, default: false },
       showFormat: { type: Boolean, default: false },
       noAlbum: { type: Boolean, default: false },
       noArtist: { type: Boolean, default: false },

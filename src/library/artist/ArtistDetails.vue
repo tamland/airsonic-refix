@@ -198,7 +198,7 @@
     white-space: nowrap;
   }
 
-  .album-timeline :deep(.album-carousel-viewport) {
+  .album-timeline :deep(.tile-carousel-viewport) {
     overflow: visible;
     cursor: auto;
   }

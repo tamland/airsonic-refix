@@ -143,12 +143,12 @@ export function translate(key: MessageKey, params: Parameters = {}) {
   return interpolate(typeof message === 'string' ? message : en[key], params)
 }
 
-function translateCount(key: PluralKey, count: number) {
+function translateCount(key: PluralKey, count: number, displayCount: number | string = count) {
   const message = catalogs[locale.value]?.[key]
   const hasTranslation = typeof message === 'object'
   const plural: PluralMessage = hasTranslation ? message : en[key]
   const category = (hasTranslation ? pluralRules.value : englishPluralRules).select(count)
-  return interpolate(plural[category] ?? plural.other, { count })
+  return interpolate(plural[category] ?? plural.other, { count: displayCount })
 }
 
 declare module 'vue' {

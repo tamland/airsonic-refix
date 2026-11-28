@@ -5,19 +5,6 @@
       :title="currentTrack ? (playerStore.streamTitle || currentTrack.title) : $t('playing')"
       :eyebrow="currentTrack ? $t('nowPlaying') : $t('playbackQueue')"
     >
-      <template #title-suffix>
-        <template v-if="currentTrack?.album">
-          {{ ' / ' }}
-          <router-link
-            v-if="currentTrack.albumId"
-            :to="{name: 'album', params: { id: currentTrack.albumId }}"
-            class="text-reset"
-          >
-            {{ currentTrack.album }}
-          </router-link>
-          <span v-else>{{ currentTrack.album }}</span>
-        </template>
-      </template>
       <div v-if="currentTrack" class="artwork-banner-content">
         <div v-if="currentTrack.image" class="artwork-banner-artwork">
           <img :src="currentTrack.image" :alt="currentTrack.album || currentTrack.title">
@@ -31,7 +18,17 @@
               <span v-else>{{ artist.name }}</span>
             </span>
           </h2>
-          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+          <h3 v-if="currentTrack.album" class="queue-banner-album">
+            <router-link
+              v-if="currentTrack.albumId"
+              :to="{name: 'album', params: { id: currentTrack.albumId }}"
+              class="text-reset"
+            >
+              {{ currentTrack.album }}
+            </router-link>
+            <span v-else>{{ currentTrack.album }}</span>
+          </h3>
+          <div class="d-flex flex-wrap align-items-center gap-2" :class="currentTrack.album ? 'mt-3' : 'mt-2'">
             <router-link
               v-for="{ name } in currentTrack.genres"
               :key="name"
@@ -136,7 +133,7 @@
                 </svg>
               </span>
             </CellTrackNumber>
-            <CellTitle :track="item" />
+            <CellTitle :track="item" show-artwork />
             <CellArtist :track="item" />
             <CellAlbum :track="item" />
             <CellDuration :track="item" />
@@ -291,6 +288,8 @@
 </script>
 <style scoped src="@/shared/components/artwork-banner.css"></style>
 <style scoped>
+  .queue-banner-album { font-size: clamp(1rem, 2vw, 1.25rem); }
+
   .queue-table {
     --queue-drag-handle-width: 24px;
     --track-number-header-inset: var(--queue-drag-handle-width);

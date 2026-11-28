@@ -1,0 +1,9 @@
+.collection-page { padding: 8px var(--discover-inline-padding, 0px) 30px; color: #f6f7ff; }
+.collection-section { margin: 0 0 26px; }
+.collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.collection-heading h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; margin: 0; color: #f5f6ff; }
+.collection-page a.nav-pill-neutral { display: inline-flex; align-items: center; gap: .35rem; }
+.collection-heading > a { white-space: nowrap; }
+@media (max-width: 767px) {
+  .collection-page { padding-bottom: 24px; }
+}

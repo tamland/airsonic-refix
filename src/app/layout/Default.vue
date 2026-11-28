@@ -38,13 +38,13 @@
     background: radial-gradient(ellipse at 72% -10%, rgba(var(--app-background-rgb), .62) 0, transparent 43%), var(--app-background);
   }
   .app-main:has(.alphabet-index) { overflow-x: clip; }
-  .app-main:has(.discover-home) { --discover-inline-padding: 16px; }
+  .app-main:has(.collection-page) { --discover-inline-padding: 16px; }
   @media (max-width: 767px) {
     .app-main {
       padding-left: 1rem !important;
       padding-right: 1rem !important;
     }
-    .app-main:has(.discover-home) { --discover-inline-padding: 0px; }
+    .app-main:has(.collection-page) { --discover-inline-padding: 0px; }
   }
   @media (max-width: 991px) {
     .app-main {

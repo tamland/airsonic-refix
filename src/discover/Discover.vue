@@ -1,5 +1,5 @@
 <template>
-  <div class="discover-home">
+  <div class="collection-page">
     <ContentLoader :loading="loading">
       <PageBanner
         :title="greeting"
@@ -105,8 +105,8 @@
         </template>
       </PageBanner>
 
-      <section v-if="result['recently-added'].length" class="home-section">
-        <div class="section-heading">
+      <section v-if="result['recently-added'].length" class="collection-section">
+        <div class="collection-heading">
           <h2>{{ $t('newestAlbums') }}</h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'recently-added'}}">
             <Icon icon="album" aria-hidden="true" /> {{ $t('seeAll') }} <Icon icon="chevron-right" />
@@ -115,8 +115,8 @@
         <AlbumList :items="result['recently-added']" carousel position-key="newest" />
       </section>
 
-      <section v-if="result['recently-played'].length" class="home-section">
-        <div class="section-heading">
+      <section v-if="result['recently-played'].length" class="collection-section">
+        <div class="collection-heading">
           <h2 class="section-title-capitalized">
             {{ $t('recentlyPlayed') }}
           </h2>
@@ -127,15 +127,15 @@
         <AlbumList :items="result['recently-played']" carousel position-key="recently-played" />
       </section>
 
-      <section v-if="albumsPlayedByOthers.length" class="home-section">
-        <div class="section-heading">
+      <section v-if="albumsPlayedByOthers.length" class="collection-section">
+        <div class="collection-heading">
           <h2>{{ $t('playedByOthersInPastHour') }}</h2>
         </div>
         <AlbumList :items="albumsPlayedByOthers" carousel :loop="false" position-key="played-by-others" />
       </section>
 
-      <section v-if="result['most-played'].length" class="home-section">
-        <div class="section-heading">
+      <section v-if="result['most-played'].length" class="collection-section">
+        <div class="collection-heading">
           <h2 class="section-title-capitalized">
             {{ $t('mostPlayed') }}
           </h2>
@@ -146,8 +146,8 @@
         <AlbumList :items="result['most-played']" carousel position-key="most-played" />
       </section>
 
-      <section v-if="result.genres.length" class="home-section genre-section">
-        <div class="section-heading">
+      <section v-if="result.genres.length" class="collection-section genre-section">
+        <div class="collection-heading">
           <h2>{{ $t('browseByGenre') }}</h2>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -162,8 +162,8 @@
         </div>
       </section>
 
-      <section v-if="result.random.length" class="home-section random-albums-section">
-        <div class="section-heading">
+      <section v-if="result.random.length" class="collection-section random-albums-section">
+        <div class="collection-heading">
           <h2>{{ $t('randomAlbums') }}</h2>
           <router-link class="nav-pill-neutral" :to="{name: 'albums', params: {sort: 'random'}}">
             <Icon icon="album" aria-hidden="true" /> {{ $t('seeAll') }} <Icon icon="chevron-right" />
@@ -416,17 +416,9 @@
     .listening-now-list[aria-hidden='true'], .listener-playback { display: none; }
   }
 </style>
-<style lang="scss">
-  .discover-home { padding: 8px var(--discover-inline-padding, 0px) 30px; color: #f6f7ff; }
-  .home-section { margin: 0 0 26px; }
-  .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
-  .genre-section .section-heading { margin-bottom: 32px; }
+<style src="@/shared/components/collection-page.css"></style>
+<style scoped>
+  .genre-section .collection-heading { margin-bottom: 32px; }
   .genre-section + .random-albums-section { padding-top: 16px; }
-  .section-heading h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; margin: 0; color: #f5f6ff; }
   .section-title-capitalized:lang(en) { text-transform: capitalize; }
-  .discover-home a.nav-pill-neutral { display: inline-flex; align-items: center; gap: .35rem; }
-  .section-heading > a { white-space: nowrap; }
-  @media (max-width: 767px) {
-    .discover-home { padding-bottom: 24px; }
-  }
 </style>
