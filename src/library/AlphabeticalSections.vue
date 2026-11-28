@@ -1,5 +1,5 @@
 <template>
-  <slot v-if="ungrouped || items.length <= 20" :items="items" />
+  <slot v-if="ungrouped || items.length < 10" :items="items" />
   <div v-else class="alphabetical-sections">
     <nav class="alphabet-index" :aria-label="label">
       <button
