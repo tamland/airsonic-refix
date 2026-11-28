@@ -39,6 +39,9 @@
   import iconArtist from '@iconify-icons/bi/person-fill'
   import iconSong from '@iconify-icons/bi/music-note-beamed'
   import iconSettings from '@iconify-icons/bi/gear-fill'
+  import iconDisplay from '@iconify-icons/bi/display'
+  import iconServer from '@iconify-icons/bi/hdd-rack'
+  import iconTranslate from '@iconify-icons/bi/translate'
   import iconLibrary from '@iconify-icons/bi/collection'
   import iconLink from '@iconify-icons/bi/box-arrow-up-right'
   import iconList from '@iconify-icons/bi/list-ul'
@@ -84,6 +87,9 @@
     artist: iconArtist.body,
     song: iconSong.body,
     settings: iconSettings.body,
+    display: iconDisplay.body,
+    server: iconServer.body,
+    translate: iconTranslate.body,
     library: iconLibrary.body,
     link: iconLink.body,
     list: iconList.body,

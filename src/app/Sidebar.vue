@@ -53,7 +53,7 @@
     width: 226px;
     position: sticky;
     top: 0;
-    max-height: 100vh;
+    height: 100dvh;
     overflow-y: scroll;
     scrollbar-width: none;
   }
@@ -113,5 +113,9 @@
   }
   @media (max-width: 767px) {
     .sidebar-container { flex: 0 0 auto; }
+    .sidebar-container .offcanvas { bottom: 80px; }
+  }
+  @media (max-width: 575px) {
+    .sidebar-container .offcanvas { bottom: 128px; }
   }
 </style>

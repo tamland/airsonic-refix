@@ -1,5 +1,5 @@
 <template>
-  <nav class="nav flex-column">
+  <nav class="nav flex-column flex-nowrap h-100">
     <div class="sidebar-brand d-flex justify-content-between align-items-end">
       <Logo />
       <button class="btn btn-link btn-lg p-0 m-0 d-md-none" @click="store.hideMenu">
@@ -16,7 +16,7 @@
       </router-link>
     </div>
 
-    <div class="sidebar-library-nav">
+    <div class="sidebar-library-nav overflow-auto mb-auto">
       <router-link class="nav-link" :to="{name: 'albums-default'}">
         <Icon icon="album" /> {{ $t('albums') }}
       </router-link>
@@ -51,6 +51,9 @@
 
       <PlaylistNav />
     </div>
+    <router-link class="nav-link flex-shrink-0 mt-2" :to="{name: 'admin'}">
+      <Icon icon="settings" /> {{ $t('settings') }}
+    </router-link>
   </nav>
 </template>
 <script lang="ts">

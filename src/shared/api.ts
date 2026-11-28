@@ -156,12 +156,19 @@ export class SubsonicError extends Error {
   }
 }
 
+export interface ServerUser {
+  username: string
+  email?: string
+  adminRole?: boolean
+}
+
 export class API {
   private readonly fetch: (path: string, params?: any) => Promise<any>
   private readonly clientName = window.origin || 'web'
 
   constructor(private auth: AuthService) {
     this.fetch = (path: string, params: any) => {
+      const userManagement = path === 'rest/getUsers' || path === 'rest/createUser'
       params = { ...params, v: '1.15.0', f: 'json', c: this.clientName }
 
       const request = auth.serverInfo?.extensions.includes('formPost')
@@ -188,7 +195,7 @@ export class API {
           }
           const message = `Request failed with status ${response.status}`
           // Handle non-standard Navidrome response
-          if (response.status === 501) {
+          if (response.status === 501 || (userManagement && [404, 405].includes(response.status))) {
             return Promise.reject(new UnsupportedOperationError(message))
           }
           return Promise.reject(new Error(message))
@@ -200,6 +207,9 @@ export class API {
           }
           const code = subsonicResponse.error?.code
           const message = subsonicResponse.error?.message || subsonicResponse.status
+          if (userManagement && /not implemented|not supported|unsupported|unknown (method|endpoint)/i.test(message)) {
+            throw new UnsupportedOperationError(message)
+          }
           throw new SubsonicError(message, code)
         })
     }
@@ -738,6 +748,20 @@ export class API {
         artists: [],
       })),
     }
+  }
+
+  async getUser(username: string): Promise<ServerUser | undefined> {
+    const response = await this.fetch('rest/getUser', { username })
+    return response.user
+  }
+
+  async getUsers(): Promise<ServerUser[]> {
+    const response = await this.fetch('rest/getUsers')
+    return response.users?.user ?? []
+  }
+
+  async createUser(username: string, email: string, password: string): Promise<void> {
+    await this.fetch('rest/createUser', { username, email, password })
   }
 
   getAvatarUrl(username: string) {

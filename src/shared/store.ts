@@ -3,6 +3,9 @@ import { useLocalStorage } from '@vueuse/core'
 
 export const useMainStore = defineStore('main', {
   state: () => ({
+    isAdmin: false,
+    userManagementUnsupported: false,
+    isScanning: false,
     isLoggedIn: false,
     username: null as null | string,
     server: null as null | string,

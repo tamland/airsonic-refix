@@ -319,3 +319,19 @@ small, .small { letter-spacing: 0; }
 .btn { font-size: .925rem; }
 
 .table { font-size: .9rem; }
+
+// Keep text and currentColor icons in sync with the selected theme colours.
+:root {
+  --app-text: #ffffff;
+}
+
+body,
+body * {
+  color: var(--app-text) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--app-text) !important;
+  opacity: 1;
+}

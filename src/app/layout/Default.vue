@@ -14,6 +14,7 @@
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
+  import appearance from '@/app/appearance'
   import TopNav from '@/app/TopNav.vue'
   import Sidebar from '@/app/Sidebar.vue'
   import DuplicatePlaylistTrackModal from '@/library/playlist/DuplicatePlaylistTrackModal.vue'
@@ -24,6 +25,7 @@
       Sidebar,
       DuplicatePlaylistTrackModal,
     },
+    mixins: [appearance],
   })
 </script>
 <style scoped>

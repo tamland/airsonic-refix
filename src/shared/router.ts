@@ -25,6 +25,11 @@ export function setupRouter(auth: AuthService) {
     linkExactActiveClass: 'active',
     routes: [
       {
+        name: 'admin',
+        path: '/admin',
+        component: () => import('@/app/Admin.vue'),
+      },
+      {
         path: '/',
         name: 'home',
         component: Discover

@@ -1,5 +1,5 @@
 <template>
-  <b-modal size="lg" :title="$t('about')" no-footer :visible="visible" @change="$emit('close')">
+  <div>
     <div style="width: 200px" class="mx-auto mb-3">
       <Logo />
     </div>
@@ -28,7 +28,7 @@
         </div>
       </div>
     </div>
-  </b-modal>
+  </div>
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
@@ -39,10 +39,6 @@
     components: {
       Logo,
     },
-    props: {
-      visible: { type: Boolean, required: true },
-    },
-    emits: ['close'],
     setup() {
       return {
         auth: useAuth()
