@@ -31,8 +31,8 @@
               <slot name="text" v-bind="item">
                 <template v-if="!hideArtist">
                   <template v-for="(artist, index) in item.artists" :key="artist.id || artist.name">
-                    <span v-if="index > 0" class="text-muted">, </span>
-                    <span class="text-muted">
+                    <span v-if="index > 0">, </span>
+                    <span>
                       {{ artist.name }}
                     </span>
                   </template>

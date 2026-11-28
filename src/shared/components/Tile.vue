@@ -13,7 +13,7 @@
             {{ title }}
           </slot>
         </div>
-        <div class="text-truncate text-muted">
+        <div class="text-truncate tile-caption-text">
           <slot name="text">
             {{ text }}
           </slot>
@@ -45,7 +45,6 @@
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    color: #f4f6ff;
     background: linear-gradient(145deg, rgba(255, 255, 255, .105), rgba(255, 255, 255, .035));
     border: 0;
     border-radius: 16px;
@@ -84,7 +83,6 @@
     padding: .85rem .9rem 1rem;
     background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(12,20,39,.28));
   }
-  .tile .card-body .text-muted { color: #aeb9d9 !important; }
   .tile.tile-caption-overlay .card-body {
     position: absolute;
     z-index: 2;
@@ -92,13 +90,12 @@
     bottom: 0;
     left: 0;
     padding: 2rem .85rem .75rem;
-    color: #fff;
     background: linear-gradient(180deg, transparent 0%, rgba(7, 11, 24, .48) 22%, rgba(7, 11, 24, .82) 55%, rgba(7, 11, 24, .97) 100%);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
   .tile.tile-caption-overlay .card-body .fw-bold { font-size: .93rem; font-weight: 600 !important; }
-  .tile.tile-caption-overlay .card-body .text-muted { color: rgba(239, 242, 255, .82) !important; font-size: .77rem; }
+  .tile.tile-caption-overlay .tile-caption-text { font-size: .77rem; }
   .tile-img {
     position: relative;
     width: 100%;

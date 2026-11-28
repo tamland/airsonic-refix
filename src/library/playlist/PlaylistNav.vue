@@ -1,6 +1,6 @@
 <template>
   <div class="mw-100">
-    <small class="sidebar-heading text-muted">
+    <small class="sidebar-heading">
       {{ $t('playlists') }}
     </small>
 
