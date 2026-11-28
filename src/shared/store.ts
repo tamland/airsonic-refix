@@ -17,7 +17,8 @@ export const useMainStore = defineStore('main', {
     isLoggedIn: false,
     username: null as null | string,
     server: null as null | string,
-    error: null as null | Error,
+    errors: [] as { id: number, error: Pick<Error, 'message' | 'stack'> }[],
+    nextErrorId: 0,
     menuVisible: false,
     albumListView: listViewPreference('settings.albumListView'),
     artistListView: listViewPreference('settings.artistListView'),
@@ -29,11 +30,14 @@ export const useMainStore = defineStore('main', {
     })
   }),
   actions: {
-    setError(error: Error) {
-      this.error = error
+    setError(error: Pick<Error, 'message' | 'stack'>) {
+      this.errors.unshift({ id: this.nextErrorId++, error })
     },
-    clearError() {
-      this.error = null
+    dismissError(id: number) {
+      this.errors = this.errors.filter(error => error.id !== id)
+    },
+    clearErrors() {
+      this.errors = []
     },
     setLoginSuccess(username: string, server: string) {
       this.isLoggedIn = true

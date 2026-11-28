@@ -6,12 +6,8 @@
       <Icon icon="nav" />
     </button>
 
-    <div class="d-none d-md-block ms-auto">
-      <span v-if="store.isScanning" class="spinner-border me-2" :title="$t('scanning')" />
-    </div>
-
     <template v-if="store.username">
-      <Dropdown variant="link" align="end" no-caret toggle-class="px-0">
+      <Dropdown class="ms-md-auto" variant="link" align="end" no-caret toggle-class="px-0">
         <template #button-content>
           <Avatar :src="avatarUrl" role="img" :aria-label="store.username">
             <Icon icon="person" />

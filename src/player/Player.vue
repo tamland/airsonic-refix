@@ -102,6 +102,7 @@
         </router-link>
       </div>
     </div>
+    <slot />
   </div>
 </template>
 <script lang="ts">

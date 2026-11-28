@@ -78,7 +78,7 @@ watch(
   })
 
 router.beforeEach((to, from, next) => {
-  mainStore.clearError()
+  mainStore.clearErrors()
   if (from.name === 'login' && to.name !== 'login' && preferenceStorageError.value) {
     mainStore.setError(preferenceStorageError.value)
   }

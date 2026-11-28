@@ -308,9 +308,9 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
       mediaSession.metadata.title = value
     }
   }
-  audio.onerror = (error: any) => {
+  audio.onerror = (error) => {
     playerStore.setPaused()
-    mainStore.setError(error)
+    if (error) mainStore.setError(error)
   }
 
   audio.setReplayGainMode(playerStore.replayGainMode)
