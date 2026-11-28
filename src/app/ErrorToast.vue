@@ -3,11 +3,11 @@
     <div class="toast-body">
       <div class="d-flex align-items-start gap-2">
         <div class="flex-grow-1">
-          <h2 class="d-inline fs-6 mb-0 me-2">
-            {{ $t('error') }}
+          <h2 class="d-inline fs-6 mb-0">
+            {{ $t('error') }}:
           </h2>
           <p class="d-inline mb-0">
-            {{ error.message }}
+            {{ ' ' + error.message }}
           </p>
         </div>
         <button
