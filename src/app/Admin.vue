@@ -67,6 +67,10 @@
           </div>
         </div>
         <LanguageSelect v-else-if="activeSection.id === 'language'" />
+        <div v-else-if="activeSection.id === 'playback'" class="d-flex align-items-center justify-content-between gap-3">
+          <label for="show-other-playback">{{ $t('showOtherPlayback') }}</label>
+          <LibraryViewToggle id="show-other-playback" v-model="activity.showOtherPlayback" borderless hide-label />
+        </div>
         <template v-else-if="activeSection.id === 'server'">
           <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-outline-secondary" :href="store.server || undefined" target="_blank" rel="noopener noreferrer">
@@ -92,22 +96,25 @@
   import appearance from './appearance'
   import LanguageSelect from '@/shared/components/LanguageSelect.vue'
   import PageBanner from '@/shared/components/PageBanner.vue'
+  import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
+  import { usePlaybackActivity } from '@/shared/playbackActivity'
   import { sleep } from '@/shared/utils'
 
   const sections = [
     { id: 'appearance', icon: 'display', description: 'settingsAppearanceDescription' },
     { id: 'language', icon: 'translate', description: 'settingsLanguageDescription' },
+    { id: 'playback', icon: 'headphones', description: 'settingsPlaybackDescription' },
     { id: 'server', icon: 'server', description: 'settingsServerDescription' },
     { id: 'users', icon: 'person', description: 'settingsUsersDescription' },
     { id: 'about', icon: 'link', description: 'settingsAboutDescription' },
   ]
 
   export default defineComponent({
-    components: { About, LanguageSelect, PageBanner, Users },
+    components: { About, LanguageSelect, LibraryViewToggle, PageBanner, Users },
     mixins: [appearance],
     setup() {
-      return { store: useMainStore(), auth: useAuth() }
+      return { store: useMainStore(), auth: useAuth(), activity: usePlaybackActivity() }
     },
     data() {
       return { sections, activeSection: sections[0] }

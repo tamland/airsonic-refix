@@ -19,6 +19,20 @@ export interface GenreSummary extends Genre {
   trackCount: number
 }
 
+export interface NowPlayingEntry {
+  id: string
+  username: string
+  title: string
+  album?: string
+  albumId?: string
+  artist?: string
+  artistId?: string
+  coverArt?: string
+  minutesAgo: number
+  playerId?: number
+  state?: string
+}
+
 export interface Track {
   id: string
   title: string
@@ -309,25 +323,33 @@ export class API {
     }
   }
 
-  async getAlbumsPlayedByOthers(size: number): Promise<Album[]> {
+  async getNowPlaying(): Promise<NowPlayingEntry[]> {
     const response = await this.fetch('rest/getNowPlaying')
-    const entries: { username?: string, albumId?: string, minutesAgo: number }[] = response.nowPlaying?.entry ?? []
+    const entries: NowPlayingEntry[] = response.nowPlaying?.entry ?? []
+    return entries.filter(entry => entry.username)
+  }
+
+  async getAlbumsPlayedByOthers(size: number, entries?: NowPlayingEntry[]): Promise<Album[]> {
     const username = this.auth.username.toLowerCase()
     const albumIds = new Set<string>()
-    for (const entry of entries) {
-      if (entry.albumId && entry.username && entry.username.toLowerCase() !== username &&
-          entry.minutesAgo >= 0 && entry.minutesAgo < 60) {
+    for (const entry of entries ?? await this.getNowPlaying()) {
+      if (entry.username.toLowerCase() !== username && entry.albumId && entry.minutesAgo >= 0 && entry.minutesAgo < 60) {
         albumIds.add(entry.albumId)
       }
     }
 
     const albums = await Promise.allSettled(shuffle([...albumIds]).slice(0, size).map(id => this.getAlbumDetails(id)))
-    return albums.flatMap(result => result.status === 'fulfilled' ? [result.value] : [])
+    return uniqBy(albums.flatMap(result => result.status === 'fulfilled' ? [result.value] : []), 'id')
   }
 
   async getAlbumDetails(id: string): Promise<Album> {
     const response = await this.fetch('rest/getAlbum', { id })
     return this.normalizeAlbum(response.album)
+  }
+
+  async getTrackDetails(id: string): Promise<Track> {
+    const response = await this.fetch('rest/getSong', { id })
+    return this.normalizeTrack(response.song)
   }
 
   async enrichAlbum(album: Album): Promise<Album> {

@@ -68,6 +68,12 @@ export function setupRouter(auth: AuthService) {
         props: true,
       },
       {
+        name: 'track',
+        path: '/tracks/id/:id',
+        component: () => import('@/library/track/TrackDetails.vue'),
+        props: true,
+      },
+      {
         name: 'artists-default',
         path: '/artists',
         redirect: { name: 'artists', params: { sort: 'a-z' } },

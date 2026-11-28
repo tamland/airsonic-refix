@@ -8,20 +8,20 @@
       </router-view>
     </component>
     <Player>
-      <ErrorToasts />
+      <AppToasts />
     </Player>
   </BApp>
 </template>
 <script lang="ts">
   import { defineComponent } from 'vue'
-  import ErrorToasts from './ErrorToasts.vue'
+  import AppToasts from './AppToasts.vue'
   import Default from '@/app/layout/Default.vue'
   import Fullscreen from '@/app/layout/Fullscreen.vue'
   import Player from '@/player/Player.vue'
 
   export default defineComponent({
     components: {
-      ErrorToasts,
+      AppToasts,
       Default,
       Fullscreen,
       Player,

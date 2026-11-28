@@ -1,14 +1,18 @@
 <template>
   <button
-    type="button" class="nav-pill library-view-toggle" role="switch"
+    type="button" class="library-view-toggle" role="switch"
+    :class="borderless ? 'library-view-toggle-borderless' : 'nav-pill'"
     :aria-checked="listView" @click="listView = !listView"
   >
-    {{ $t('listView') }}
+    <template v-if="!hideLabel">
+      {{ $t('listView') }}
+    </template>
     <span class="switch-track" aria-hidden="true" />
   </button>
 </template>
 
 <script setup lang="ts">
+  defineProps<{ borderless?: boolean; hideLabel?: boolean }>()
   const listView = defineModel<boolean>({ required: true })
 </script>
 
@@ -48,6 +52,15 @@
   .library-view-toggle[aria-checked='true'] .switch-track::before {
     transform: translateX(.875rem);
   }
+  .library-view-toggle-borderless {
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+  }
+  .library-view-toggle-borderless .switch-track { flex: none; }
+  .library-view-toggle-borderless .switch-track::before { box-shadow: none; }
   @media (prefers-reduced-motion: reduce) {
     .library-view-toggle,
     .switch-track,

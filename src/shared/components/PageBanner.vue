@@ -8,6 +8,9 @@
       <h1>{{ title }}<slot name="title-suffix" /></h1>
       <slot />
     </div>
+    <div v-if="$slots.aside" class="banner-aside">
+      <slot name="aside" />
+    </div>
   </section>
 </template>
 
@@ -284,6 +287,14 @@
   .banner-pattern path { stroke: var(--app-accent-soft); stroke-width: 1.5; stroke-opacity: .24; }
   .page-banner-home { min-height: 230px; padding: 34px; }
   .banner-copy { z-index: 2; position: relative; }
+  .banner-aside {
+    position: relative;
+    z-index: 2;
+    flex: 0 1 340px;
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+  .page-banner:has(.banner-aside) { gap: 24px; }
   .banner-copy h1,
   .banner-eyebrow { position: relative; z-index: 3; }
   .banner-copy :deep(.nav-underlined a),
@@ -304,6 +315,8 @@
   @media (max-width: 767px) {
     .page-banner { min-height: 120px; padding: 20px 24px; }
     .page-banner-home { min-height: 200px; padding: 24px; }
+    .page-banner:has(.banner-aside) { flex-direction: column; align-items: stretch; }
+    .banner-aside { flex: auto; margin-inline-start: 0; }
     .banner-copy { min-width: 0; }
     .banner-copy :deep(.nav-underlined) { flex-wrap: wrap; overflow: visible; }
     .banner-copy :deep(.banner-actions) { display: flex; flex-wrap: wrap; row-gap: .5rem; }

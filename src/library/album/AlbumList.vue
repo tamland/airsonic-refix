@@ -92,6 +92,7 @@
       items: { type: Array, required: true },
       allowHScroll: { type: Boolean, default: false },
       carousel: { type: Boolean, default: false },
+      loop: { type: Boolean, default: true },
       listView: { type: Boolean, default: false },
       hideArtist: { type: Boolean, default: false },
       positionKey: { type: String, default: '' },
@@ -130,10 +131,10 @@
         return this.favouriteStore.albums
       },
       carouselCopies(): number {
-        return 7
+        return this.loop ? 7 : 1
       },
       carouselItems(): any[] {
-        if (!this.carousel || this.items.length === 0) return this.items
+        if (!this.carousel || !this.loop || this.items.length === 0) return this.items
         return Array.from({ length: this.carouselCopies }, () => this.items).flat()
       },
     },
@@ -198,7 +199,10 @@
       queueCarouselScroll(delta: number) {
         const viewport = this.$refs.carouselViewport as HTMLElement
         if (!viewport) return
-        this.scrollTarget = (this.scrollTarget ?? viewport.scrollLeft) + delta
+        const target = (this.scrollTarget ?? viewport.scrollLeft) + delta
+        this.scrollTarget = this.loop
+          ? target
+          : Math.min(Math.max(0, target), viewport.scrollWidth - viewport.clientWidth)
         if (!this.scrollAnimationFrame) {
           this.scrollAnimationTime = performance.now()
           this.scrollAnimationFrame = window.requestAnimationFrame(this.animateCarouselScroll)
@@ -246,16 +250,17 @@
         const lowerWrapPoint = cycleWidth * 2
         const upperWrapPoint = cycleWidth * (this.carouselCopies - 2)
         const wrapDistance = cycleWidth * Math.floor(this.carouselCopies / 2)
-        if (this.initialPositioned && this.items.length > 0 && viewport.scrollLeft < lowerWrapPoint) {
+        const canWrap = this.loop && this.initialPositioned && this.items.length > 0
+        if (canWrap && viewport.scrollLeft < lowerWrapPoint) {
           viewport.scrollLeft += wrapDistance
           if (this.scrollTarget !== null) this.scrollTarget += wrapDistance
-        } else if (this.initialPositioned && this.items.length > 0 && viewport.scrollLeft > upperWrapPoint) {
+        } else if (canWrap && viewport.scrollLeft > upperWrapPoint) {
           viewport.scrollLeft -= wrapDistance
           if (this.scrollTarget !== null) this.scrollTarget -= wrapDistance
         }
 
-        this.canScrollBack = this.carousel ? this.items.length > 1 : viewport.scrollLeft > 2
-        this.canScrollForward = this.carousel
+        this.canScrollBack = this.loop ? this.items.length > 1 : viewport.scrollLeft > 2
+        this.canScrollForward = this.loop
           ? this.items.length > 1
           : viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 2
         const center = viewport.scrollLeft + viewport.clientWidth / 2
@@ -292,7 +297,9 @@
         const savedScroll = carouselPositions.get(this.positionKey)! * stride
         if (!Number.isFinite(savedScroll) || cycleWidth <= 0) return false
         const cycleOffset = ((savedScroll % cycleWidth) + cycleWidth) % cycleWidth
-        viewport.scrollLeft = cycleWidth * Math.floor(this.carouselCopies / 2) + cycleOffset
+        viewport.scrollLeft = this.loop
+          ? cycleWidth * Math.floor(this.carouselCopies / 2) + cycleOffset
+          : savedScroll
         this.initialPositioned = true
         this.updateCarouselControls()
         return true
