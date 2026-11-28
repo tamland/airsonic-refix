@@ -1,0 +1,18 @@
+[
+  "ui.language",
+  "ui.accentColor",
+  "ui.backgroundColor",
+  "ui.fontColor",
+  "ui.tintAlbumArt",
+  "ui.artworkTintAmount",
+  "settings.albumListView",
+  "settings.artistListView",
+  "settings.genreListView",
+  "settings.playlistListView",
+  "settings.artistAlbumSortOrder",
+  "player.volume",
+  "player.replayGainMode",
+  "player.podcastPlaybackRate",
+  "player.repeat",
+  "player.shuffle"
+]

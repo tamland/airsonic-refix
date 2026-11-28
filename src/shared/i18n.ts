@@ -1,6 +1,7 @@
 import { computed, ref, watchEffect } from 'vue'
 import type { App } from 'vue'
 import { config } from './config'
+import { getPreference, setPreference } from './preferences'
 import af from './locales/af.json'
 import bg from './locales/bg.json'
 import cs from './locales/cs.json'
@@ -96,7 +97,7 @@ export const languages = [
 ]
 
 const storageKey = 'ui.language'
-const selectedLanguage = ref('')
+const selectedLanguage = computed(() => supportedLanguage(getPreference(storageKey) ?? '') ?? '')
 const browserLanguages = ref<readonly string[]>([])
 
 function supportedLanguage(value: string) {
@@ -121,9 +122,7 @@ export const locale = computed(() =>
 export const languagePreference = computed({
   get: () => selectedLanguage.value,
   set(value: string) {
-    selectedLanguage.value = supportedLanguage(value) ?? ''
-    if (selectedLanguage.value) localStorage.setItem(storageKey, selectedLanguage.value)
-    else localStorage.removeItem(storageKey)
+    setPreference(storageKey, supportedLanguage(value) ?? null)
   },
 })
 
@@ -160,7 +159,6 @@ declare module 'vue' {
 }
 
 export function installI18n(app: App) {
-  selectedLanguage.value = supportedLanguage(localStorage.getItem(storageKey) ?? '') ?? ''
   const updateBrowserLanguages = () => { browserLanguages.value = navigator.languages }
   updateBrowserLanguages()
   window.addEventListener('languagechange', updateBrowserLanguages)

@@ -28,7 +28,7 @@
             <div v-if="error != null" class="alert alert-danger">
               {{ $t('loginFailed', { detail: error.message }) }}
             </div>
-            <button class="btn btn-primary w-100" @click="login">
+            <button type="submit" class="btn btn-primary w-100">
               <span v-show="busy" class="spinner-border spinner-border-sm" /> {{ $t('logIn') }}
             </button>
           </form>
@@ -89,6 +89,7 @@
     },
     methods: {
       login() {
+        if (this.busy) return
         this.error = null
         this.busy = true
         this.server = this.server.trim()

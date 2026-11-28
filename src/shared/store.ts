@@ -1,5 +1,13 @@
 import { defineStore } from 'pinia'
-import { useLocalStorage } from '@vueuse/core'
+import { computed } from 'vue'
+import { getPreference, setPreference } from './preferences'
+
+function listViewPreference(key: string) {
+  return computed({
+    get: () => getPreference(key) === 'true',
+    set: (value: boolean) => setPreference(key, String(value)),
+  })
+}
 
 export const useMainStore = defineStore('main', {
   state: () => ({
@@ -11,11 +19,14 @@ export const useMainStore = defineStore('main', {
     server: null as null | string,
     error: null as null | Error,
     menuVisible: false,
-    albumListView: useLocalStorage('settings.albumListView', false),
-    artistListView: useLocalStorage('settings.artistListView', false),
-    genreListView: useLocalStorage('settings.genreListView', false),
-    playlistListView: useLocalStorage('settings.playlistListView', false),
-    artistAlbumSortOrder: useLocalStorage<'desc' | 'asc'>('settings.artistAlbumSortOrder', 'desc')
+    albumListView: listViewPreference('settings.albumListView'),
+    artistListView: listViewPreference('settings.artistListView'),
+    genreListView: listViewPreference('settings.genreListView'),
+    playlistListView: listViewPreference('settings.playlistListView'),
+    artistAlbumSortOrder: computed({
+      get: (): 'desc' | 'asc' => getPreference('settings.artistAlbumSortOrder') === 'asc' ? 'asc' : 'desc',
+      set: (value: 'desc' | 'asc') => setPreference('settings.artistAlbumSortOrder', value),
+    })
   }),
   actions: {
     setError(error: Error) {

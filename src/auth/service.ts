@@ -3,6 +3,7 @@ import { config } from '@/shared/config'
 import { inject } from 'vue'
 import { App, Plugin } from '@/shared/compat'
 import { pickBy } from 'lodash-es'
+import { flushPreferences, loadPreferences } from '@/shared/preferences'
 
 type Auth = { password?: string, salt?: string, hash?: string }
 
@@ -47,8 +48,9 @@ export class AuthService {
     try {
       const auth = { salt: this.salt, hash: this.hash, password: this.password }
       await login(this.server, this.username, auth)
-      this.authenticated = true
       this.serverInfo = await fetchServerInfo(this.server, this.username, auth)
+      await loadPreferences(this.server, { username: this.username, ...auth })
+      this.authenticated = true
       return true
     } catch {
       return false
@@ -71,8 +73,10 @@ export class AuthService {
     }
     this.server = server
     this.username = username
+    const auth = { salt: this.salt, hash: this.hash, password: this.password }
+    this.serverInfo = await fetchServerInfo(server, username, auth)
+    await loadPreferences(server, { username, ...auth })
     this.authenticated = true
-    this.serverInfo = await fetchServerInfo(server, username, { hash, salt, password })
     this.saveSession()
   }
 
@@ -85,8 +89,11 @@ export class AuthService {
     }))
   }
 
-  logout() {
-    localStorage.clear()
+  async logout() {
+    await flushPreferences()
+    for (const key of ['server', 'username', 'salt', 'hash', 'password', 'queue', 'queueIndex', 'player.currentTime']) {
+      localStorage.removeItem(key)
+    }
     sessionStorage.clear()
   }
 

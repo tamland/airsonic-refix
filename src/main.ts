@@ -9,6 +9,7 @@ import AppComponent from '@/app/App.vue'
 import { components } from '@/shared/components'
 import { setupRouter } from '@/shared/router'
 import { useMainStore } from '@/shared/store'
+import { preferenceStorageError } from '@/shared/preferences'
 import { installI18n } from '@/shared/i18n'
 import { API } from '@/shared/api'
 import { createAuth } from '@/auth/service'
@@ -55,12 +56,17 @@ app.config.errorHandler = (err) => {
   mainStore.setError(err instanceof Error ? err : new Error(String(err)))
 }
 
-setupAudio(playerStore, mainStore, api)
+watch(preferenceStorageError, error => {
+  if (error && mainStore.isLoggedIn) mainStore.setError(error)
+})
 
 watch(
   () => mainStore.isLoggedIn,
   async(value) => {
     if (!value) return
+
+    playerStore.$reset()
+    setupAudio(playerStore, mainStore, api)
 
     await Promise.all([
       useFavouriteStore().load(),
@@ -73,6 +79,9 @@ watch(
 
 router.beforeEach((to, from, next) => {
   mainStore.clearError()
+  if (from.name === 'login' && to.name !== 'login' && preferenceStorageError.value) {
+    mainStore.setError(preferenceStorageError.value)
+  }
   next()
 })
 

@@ -35,6 +35,12 @@ Enter the URL and credentials for your subsonic compatible server, or use one of
 
 **Note**: if the server is using http only you must allow mixed content in your browser otherwise login will not work.
 
+## Per-user preferences
+
+With `SERVER_URL` configured, Airsonic (refix) stores appearance, language, library views and sort order, and player preferences in a server-side SQLite database. Users get their saved preferences when they sign in on another device using the same deployment. The deployment imports existing browser preferences when their owner next signs in and keeps any preference values already on the server.
+
+Static-only deployments use preferences for the current page session. With server-side storage enabled, the login-screen language can initialize the account preference at sign-in.
+
 ## Screenshots
 
 ![Screenshot](screenshots/album.png)
@@ -50,19 +56,21 @@ Enter the URL and credentials for your subsonic compatible server, or use one of
 ### Docker
 
 ```
-$ docker run -d -p 8080:8080 tamland/airsonic-refix:latest
+$ docker run -d -p 8080:80 -e SERVER_URL=https://music.example.com \
+  -v refix-data:/data tamland/airsonic-refix:latest
 ```
 
-You can now access the application at http://localhost:8080/. The container runs as the non-root `nginx` user and listens on port `8080` inside the container. Update existing port mappings that target container port `80` to target `8080`.
+You can now access the application at http://localhost:8080/. The container runs as the non-root `nginx` user and listens on port `80` inside the container.
 
 Environment variables:
-- `SERVER_URL` (Optional): The backend server URL. When set the server input on the login page will not be displayed.
+- `SERVER_URL` (optional) sets the Subsonic backend URL and enables server-side preferences. The URL must be reachable from the browser and the container.
+- `PREFERENCES_DB` (optional) sets the SQLite path. It defaults to `/data/preferences.sqlite`. Mount a volume at `/data` to retain preferences across container replacements.
 - `LOCALE` (optional) sets the default UI language. Use a supported locale code such as `nl`, `pt-PT`, `zh-Hans` (Simplified Chinese), or `zh-Hant` (Traditional Chinese). A saved language choice takes precedence. An unset or unsupported value falls back to the browser's preferences, then English.
 
 For example, start the container with Dutch as the default language.
 
 ```sh
-docker run -d -p 8080:8080 -e LOCALE=nl tamland/airsonic-refix:latest
+docker run -d -p 8080:80 -e LOCALE=nl tamland/airsonic-refix:latest
 ```
 
 
@@ -92,9 +100,11 @@ $ pnpm install
 $ pnpm dev
 ```
 
+To enable SQLite during development or local preview, set `SERVER_URL` in the process environment before running Vite with Node.js 24 or newer. The development default database path is `.data/preferences.sqlite`.
+
 ### Translations
 
-Choose a language on the login screen or in the account menu. Without a saved choice or a configured deployment locale, the app uses the first supported language in the browser's preferences and falls back to English.
+Choose a language on the login screen or in Settings. Without a saved choice or a configured deployment locale, the app uses the first supported language in the browser's preferences and falls back to English.
 
 The language menu includes Afrikaans, all 24 official EU languages, and both Simplified and Traditional Chinese. Each catalog covers the full interface.
 

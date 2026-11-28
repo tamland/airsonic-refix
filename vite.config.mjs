@@ -5,9 +5,27 @@ import autoprefixer from 'autoprefixer'
 import checker from 'vite-plugin-checker'
 import bundleAnalyzer from 'rollup-plugin-bundle-analyzer'
 
+function preferencesServer() {
+  async function configure(server) {
+    if (!process.env.SERVER_URL) return
+    const { createPreferencesHandler } = await import('./server/preferences.mjs')
+    server.middlewares.use(createPreferencesHandler({
+      serverUrl: process.env.SERVER_URL,
+      databasePath: process.env.PREFERENCES_DB ?? '.data/preferences.sqlite',
+    }))
+    server.middlewares.use('/env.js', (_request, response) => {
+      response.setHeader('Content-Type', 'application/javascript')
+      response.setHeader('Cache-Control', 'no-store')
+      response.end(`window.env = ${JSON.stringify({ SERVER_URL: process.env.SERVER_URL, LOCALE: process.env.LOCALE })}`)
+    })
+  }
+  return { name: 'preferences-server', configureServer: configure, configurePreviewServer: configure }
+}
+
 export default defineConfig({
   base: '/',
   plugins: [
+    preferencesServer(),
     vue(),
     checker({
       vueTsc: true,

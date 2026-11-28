@@ -70,8 +70,8 @@
       },
     },
     methods: {
-      logout() {
-        this.auth.logout()
+      async logout() {
+        await this.auth.logout()
         this.$router.go(0)
       }
     }

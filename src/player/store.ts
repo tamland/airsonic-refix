@@ -4,11 +4,8 @@ import { shuffle, shuffled, trackListEquals, formatArtists } from '@/shared/util
 import { API, Track } from '@/shared/api'
 import { AudioController, ReplayGainMode } from '@/player/audio'
 import { useMainStore } from '@/shared/store'
+import { getPreference, setPreference } from '@/shared/preferences'
 
-localStorage.removeItem('player.mute')
-const storedVolume = parseFloat(localStorage.getItem('player.volume') || '1.0')
-const storedReplayGainMode = parseInt(localStorage.getItem('player.replayGainMode') ?? '0')
-const storedPodcastPlaybackRate = parseFloat(localStorage.getItem('player.podcastPlaybackRate') || '1.0')
 const storedQueue = readStoredQueue()
 const storedQueueIndex = storedQueue && storedQueue.length > 0
   ? clampQueueIndex(Number.parseInt(localStorage.getItem('queueIndex') || '-1', 10), storedQueue.length)
@@ -26,11 +23,11 @@ export const usePlayerStore = defineStore('player', {
     duration: storedQueue && storedQueueIndex >= 0 ? storedQueue[storedQueueIndex].duration : 0,
     currentTime: storedCurrentTime, // position of current track in seconds
     streamTitle: null as null | string,
-    replayGainMode: storedReplayGainMode as ReplayGainMode,
-    repeat: localStorage.getItem('player.repeat') !== 'false',
-    shuffle: localStorage.getItem('player.shuffle') === 'true',
-    volume: storedVolume,
-    podcastPlaybackRate: storedPodcastPlaybackRate,
+    replayGainMode: Number(getPreference('player.replayGainMode') ?? '0') as ReplayGainMode,
+    repeat: getPreference('player.repeat') !== 'false',
+    shuffle: getPreference('player.shuffle') === 'true',
+    volume: Number(getPreference('player.volume') ?? '1'),
+    podcastPlaybackRate: Number(getPreference('player.podcastPlaybackRate') ?? '1'),
     scrobbled: false,
   }),
   getters: {
@@ -209,11 +206,11 @@ export const usePlayerStore = defineStore('player', {
       const mode = (this.replayGainMode + 1) % ReplayGainMode._Length
       audio.setReplayGainMode(mode)
       this.replayGainMode = mode
-      localStorage.setItem('player.replayGainMode', `${mode}`)
+      setPreference('player.replayGainMode', `${mode}`)
     },
     toggleRepeat() {
       this.repeat = !this.repeat
-      localStorage.setItem('player.repeat', String(this.repeat))
+      setPreference('player.repeat', String(this.repeat))
     },
     toggleShuffle() {
       this.setShuffle(!this.shuffle)
@@ -221,18 +218,18 @@ export const usePlayerStore = defineStore('player', {
     setVolume(value: number) {
       audio.setVolume(value)
       this.volume = value
-      localStorage.setItem('player.volume', String(value))
+      setPreference('player.volume', String(value))
     },
     setPlaybackRate(value: number) {
       this.podcastPlaybackRate = value
-      localStorage.setItem('player.podcastPlaybackRate', String(value))
+      setPreference('player.podcastPlaybackRate', String(value))
       if (this.track?.isPodcast) {
         audio.setPlaybackRate(value)
       }
     },
     setShuffle(enable: boolean) {
       this.shuffle = enable
-      localStorage.setItem('player.shuffle', String(enable))
+      setPreference('player.shuffle', String(enable))
     },
     setPlaying() {
       this.isPlaying = true
@@ -316,8 +313,8 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
     mainStore.setError(error)
   }
 
-  audio.setReplayGainMode(storedReplayGainMode)
-  audio.setVolume(storedVolume)
+  audio.setReplayGainMode(playerStore.replayGainMode)
+  audio.setVolume(playerStore.volume)
 
   watch(
     () => [playerStore.queue, playerStore.queueIndex],

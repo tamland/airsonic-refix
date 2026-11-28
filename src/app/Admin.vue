@@ -30,18 +30,18 @@
           <div>
             <div class="colour-picker-row">
               <label for="accent-colour">{{ $t('accentColour') }}</label>
-              <input id="accent-colour" v-model="accentColor" type="color" :aria-label="$t('chooseInterfaceAccentColour')" @input="applyAccentColor">
+              <input id="accent-colour" v-model="accentColor" type="color" :aria-label="$t('chooseInterfaceAccentColour')" @input="applyAccentColor()">
             </div>
             <div class="colour-picker-row">
               <label for="background-colour">{{ $t('backgroundColour') }}</label>
-              <input id="background-colour" v-model="backgroundColor" type="color" :aria-label="$t('chooseInterfaceBackgroundColour')" @input="applyBackgroundColor">
+              <input id="background-colour" v-model="backgroundColor" type="color" :aria-label="$t('chooseInterfaceBackgroundColour')" @input="applyBackgroundColor()">
             </div>
             <div class="colour-picker-row">
               <label for="font-colour">{{ $t('fontColour') }}</label>
-              <input id="font-colour" v-model="fontColor" type="color" :aria-label="$t('chooseInterfaceFontColour')" @input="applyFontColor">
+              <input id="font-colour" v-model="fontColor" type="color" :aria-label="$t('chooseInterfaceFontColour')" @input="applyFontColor()">
             </div>
             <label class="artwork-tint-option">
-              <input v-model="tintAlbumArt" type="checkbox" @change="applyArtworkTint">
+              <input v-model="tintAlbumArt" type="checkbox" @change="applyArtworkTint()">
               <span>{{ $t('tintAlbumArtWithAccentColour') }}</span>
             </label>
             <div v-if="tintAlbumArt" class="artwork-tint-control">
@@ -58,7 +58,7 @@
                 max="100"
                 step="1"
                 :style="{ '--tint-level': `${tintAmount}%` }"
-                @input="applyArtworkTint"
+                @input="applyArtworkTint()"
               >
             </div>
             <button class="btn btn-primary mt-3" type="button" @click="resetColours">
