@@ -10,6 +10,8 @@
   "settings.artistListView",
   "settings.genreListView",
   "settings.playlistListView",
+  "settings.radioListView",
+  "settings.podcastListView",
   "settings.artistAlbumSortOrder",
   "settings.showOtherPlayback",
   "player.volume",
