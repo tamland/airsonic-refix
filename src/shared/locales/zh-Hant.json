@@ -1,5 +1,6 @@
 {
   "appearance": "外觀",
+  "effects": "效果",
   "users": "使用者",
   "email": "電子郵件",
   "addUser": "新增使用者",
@@ -16,6 +17,7 @@
   "playback": "播放",
   "settingsPlaybackDescription": "聆聽活動與通知",
   "showOtherPlayback": "顯示其他聽眾的播放記錄與通知",
+  "showBannerGlow": "顯示隨音訊變化的橫幅光暈",
   "listenerStartedPlaying": "{name} 開始播放",
   "settingsServerDescription": "開啟伺服器或掃描媒體資料夾",
   "settingsUsersDescription": "檢視和新增伺服器帳號",
@@ -41,6 +43,13 @@
     "other": "{count} 張專輯"
   },
   "albumLibrary": "專輯庫",
+  "artistLibrary": "藝人資料庫",
+  "genreLibrary": "曲風資料庫",
+  "internetRadio": "網路電台",
+  "fileBrowser": "檔案瀏覽器",
+  "savedMusic": "已儲存的音樂",
+  "configuration": "設定",
+  "track": "曲目",
   "albums": "專輯",
   "appName": "Airsonic (refix)",
   "artist": "藝人",
@@ -102,6 +111,9 @@
   "format": "格式",
   "genre": "曲風",
   "genres": "曲風",
+  "genreCount": {
+    "other": "{count} 種曲風"
+  },
   "goodAfternoon": "午安",
   "goodEvening": "晚安",
   "goodMorning": "早安",
@@ -109,6 +121,8 @@
   "homePageUrl": "首頁網址",
   "jumpToAlbumsByTitle": "依標題跳至專輯",
   "jumpToArtistsByName": "依名稱跳至藝人",
+  "jumpToGenresByName": "依名稱跳至曲風",
+  "jumpToRadioStationsByName": "依名稱跳至電台",
   "jumpToLetter": "跳至 {letter}",
   "language": "語言",
   "length": "長度 {value}",
@@ -143,6 +157,7 @@
   "opensubsonic": "OpenSubsonic：",
   "opensubsonicExtensions": "OpenSubsonic 擴充功能：",
   "password": "密碼",
+  "showPassword": "顯示密碼",
   "pause": "暫停",
   "play": "播放",
   "playbackQueue": "播放佇列",
@@ -150,15 +165,24 @@
   "playlist": "播放清單",
   "playlistLibrary": "播放清單庫",
   "playlists": "播放清單",
+  "playlistCount": {
+    "other": "{count} 個播放清單"
+  },
   "playNext": "接著播放",
   "podcast": "Podcast",
   "podcastLibrary": "Podcast 資料庫",
   "podcasts": "Podcast",
+  "podcastCount": {
+    "other": "{count} 個 Podcast"
+  },
   "previous": "上一項",
   "previousAlbums": "上一組專輯",
   "public": "公開",
   "queue": "佇列",
   "radio": "電台",
+  "radioStationCount": {
+    "other": "{count} 個電台"
+  },
   "random": "隨機",
   "randomAlbums": "隨機專輯",
   "randomPlaylist": "隨機播放清單",
@@ -182,6 +206,9 @@
   "scanMediaFolders": "掃描媒體資料夾",
   "scanning": "正在掃描…",
   "searchResults": "搜尋結果",
+  "searchTitle": "搜尋結果",
+  "albumSearchTitle": "相符的專輯",
+  "artistSearchTitle": "相符的藝人",
   "searchYourMusic": "搜尋你的音樂…",
   "seeAll": "查看全部",
   "server": "伺服器",

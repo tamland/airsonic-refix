@@ -1,5 +1,6 @@
 {
   "appearance": "外观",
+  "effects": "效果",
   "users": "用户",
   "email": "电子邮箱",
   "addUser": "添加用户",
@@ -16,6 +17,7 @@
   "playback": "播放",
   "settingsPlaybackDescription": "收听活动与通知",
   "showOtherPlayback": "显示其他听众的播放历史和通知",
+  "showBannerGlow": "显示随音频变化的横幅光晕",
   "listenerStartedPlaying": "{name} 开始播放",
   "settingsServerDescription": "打开服务器或扫描媒体文件夹",
   "settingsUsersDescription": "查看和添加服务器账号",
@@ -41,6 +43,13 @@
     "other": "{count} 张专辑"
   },
   "albumLibrary": "专辑库",
+  "artistLibrary": "艺术家库",
+  "genreLibrary": "曲风库",
+  "internetRadio": "网络电台",
+  "fileBrowser": "文件浏览器",
+  "savedMusic": "已保存的音乐",
+  "configuration": "配置",
+  "track": "曲目",
   "albums": "专辑",
   "appName": "Airsonic (refix)",
   "artist": "艺人",
@@ -102,6 +111,9 @@
   "format": "格式",
   "genre": "曲风",
   "genres": "曲风",
+  "genreCount": {
+    "other": "{count} 种曲风"
+  },
   "goodAfternoon": "下午好",
   "goodEvening": "晚上好",
   "goodMorning": "早上好",
@@ -109,6 +121,8 @@
   "homePageUrl": "主页网址",
   "jumpToAlbumsByTitle": "按标题跳转至专辑",
   "jumpToArtistsByName": "按名称跳转至艺人",
+  "jumpToGenresByName": "按名称跳转到曲风",
+  "jumpToRadioStationsByName": "按名称跳转到电台",
   "jumpToLetter": "跳转至 {letter}",
   "language": "语言",
   "length": "时长 {value}",
@@ -143,6 +157,7 @@
   "opensubsonic": "OpenSubsonic：",
   "opensubsonicExtensions": "OpenSubsonic 扩展：",
   "password": "密码",
+  "showPassword": "显示密码",
   "pause": "暂停",
   "play": "播放",
   "playbackQueue": "播放队列",
@@ -150,15 +165,24 @@
   "playlist": "播放列表",
   "playlistLibrary": "播放列表库",
   "playlists": "播放列表",
+  "playlistCount": {
+    "other": "{count} 个播放列表"
+  },
   "playNext": "接下来播放",
   "podcast": "播客",
   "podcastLibrary": "播客库",
   "podcasts": "播客",
+  "podcastCount": {
+    "other": "{count} 个播客"
+  },
   "previous": "上一项",
   "previousAlbums": "上一组专辑",
   "public": "公开",
   "queue": "队列",
   "radio": "电台",
+  "radioStationCount": {
+    "other": "{count} 个电台"
+  },
   "random": "随机",
   "randomAlbums": "随机专辑",
   "randomPlaylist": "随机播放列表",
@@ -182,6 +206,9 @@
   "scanMediaFolders": "扫描媒体文件夹",
   "scanning": "正在扫描…",
   "searchResults": "搜索结果",
+  "searchTitle": "搜索结果",
+  "albumSearchTitle": "匹配的专辑",
+  "artistSearchTitle": "匹配的艺术家",
   "searchYourMusic": "搜索你的音乐…",
   "seeAll": "查看全部",
   "server": "服务器",
