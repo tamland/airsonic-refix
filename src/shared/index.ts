@@ -1,7 +1,7 @@
 import { API } from '@/shared/api'
 import { inject } from 'vue'
 import { AuthService } from '@/auth/service'
-import { App, Plugin } from '@/shared/compat'
+import type { App, Plugin } from 'vue'
 
 const apiSymbol = Symbol('')
 

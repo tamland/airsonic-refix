@@ -52,7 +52,6 @@ const mainStore = useMainStore(pinia)
 const playerStore = usePlayerStore(pinia)
 
 app.config.errorHandler = (err) => {
-  // eslint-disable-next-line
   console.error(err)
   mainStore.setError(err instanceof Error ? err : new Error(String(err)))
 }

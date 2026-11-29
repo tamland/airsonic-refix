@@ -3,8 +3,7 @@ import IcecastMetadataStats from 'icecast-metadata-stats'
 export enum ReplayGainMode {
   None,
   Track,
-  Album,
-  _Length
+  Album
 }
 
 type ReplayGain = {

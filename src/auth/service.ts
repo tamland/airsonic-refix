@@ -1,7 +1,7 @@
 import { md5, randomString, toQueryString } from '@/shared/utils'
 import { config } from '@/shared/config'
 import { inject } from 'vue'
-import { App, Plugin } from '@/shared/compat'
+import type { App, Plugin } from 'vue'
 import { pickBy } from 'lodash-es'
 import { flushPreferences, loadPreferences } from '@/shared/preferences'
 

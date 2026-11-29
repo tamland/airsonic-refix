@@ -26,10 +26,6 @@ export const useMainStore = defineStore('main', {
     playlistListView: listViewPreference('settings.playlistListView'),
     radioListView: listViewPreference('settings.radioListView'),
     podcastListView: listViewPreference('settings.podcastListView'),
-    artistAlbumSortOrder: computed({
-      get: (): 'desc' | 'asc' => getPreference('settings.artistAlbumSortOrder') === 'asc' ? 'asc' : 'desc',
-      set: (value: 'desc' | 'asc') => setPreference('settings.artistAlbumSortOrder', value),
-    })
   }),
   actions: {
     setError(error: Pick<Error, 'message' | 'stack'>) {
@@ -52,8 +48,5 @@ export const useMainStore = defineStore('main', {
     hideMenu() {
       this.menuVisible = false
     },
-    toggleArtistAlbumSortOrder() {
-      this.artistAlbumSortOrder = this.artistAlbumSortOrder === 'asc' ? 'desc' : 'asc'
-    }
   },
 })

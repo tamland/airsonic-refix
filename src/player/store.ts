@@ -49,9 +49,6 @@ export const usePlayerStore = defineStore('player', {
     hasNext(): boolean {
       return !!this.queue && (this.queueIndex < this.queue.length - 1)
     },
-    hasPrevious(): boolean {
-      return this.queueIndex > 0
-    },
     playbackRate(): number {
       return this.track?.isPodcast ? this.podcastPlaybackRate : 1.0
     },
@@ -201,12 +198,6 @@ export const usePlayerStore = defineStore('player', {
         this.queue = shuffled(this.queue, this.queueIndex)
         this.queueIndex = 0
       }
-    },
-    toggleReplayGain() {
-      const mode = (this.replayGainMode + 1) % ReplayGainMode._Length
-      audio.setReplayGainMode(mode)
-      this.replayGainMode = mode
-      setPreference('player.replayGainMode', `${mode}`)
     },
     toggleRepeat() {
       this.repeat = !this.repeat
