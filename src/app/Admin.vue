@@ -74,8 +74,8 @@
               {{ $t('effects') }}
             </h3>
             <div class="d-flex align-items-center justify-content-between gap-3">
-              <label id="show-waveform-label" for="show-waveform">{{ $t('showWaveform') }}</label>
-              <LibraryViewToggle id="show-waveform" v-model="showWaveform" aria-labelledby="show-waveform-label" borderless hide-label />
+              <label id="show-banner-glow-label" for="show-banner-glow">{{ $t('showBannerGlow') }}</label>
+              <LibraryViewToggle id="show-banner-glow" v-model="showBannerGlow" aria-labelledby="show-banner-glow-label" borderless hide-label />
             </div>
           </section>
         </div>
@@ -134,7 +134,7 @@
       return { sections, activeSection: sections[0] }
     },
     computed: {
-      showWaveform: {
+      showBannerGlow: {
         get: () => getPreference('ui.showWaveform') !== 'false',
         set: (enabled: boolean) => setPreference('ui.showWaveform', String(enabled)),
       },

@@ -1,6 +1,6 @@
 <template>
   <section class="page-banner" :class="{'page-banner-home': large}">
-    <canvas v-if="showWaveform" ref="waveCanvas" class="banner-wave" aria-hidden="true" />
+    <div v-if="showBannerGlow" ref="bannerGlow" class="banner-glow" aria-hidden="true" />
     <div class="banner-copy">
       <p v-if="eyebrow" class="banner-eyebrow">
         {{ eyebrow }}
@@ -19,10 +19,6 @@
   import { usePlayerStore } from '@/player/store'
   import { getPreference } from '@/shared/preferences'
 
-  function waveEnvelope(position: number) {
-    return 2.5 * Math.sin(Math.PI * position) ** 3
-  }
-
   export default defineComponent({
     props: {
       title: { type: String, required: true },
@@ -30,207 +26,72 @@
       large: { type: Boolean, default: false },
     },
     setup() {
-      const waveCanvas = ref<HTMLCanvasElement | null>(null)
-      const showWaveform = computed(() => getPreference('ui.showWaveform') !== 'false')
+      const bannerGlow = ref<HTMLElement | null>(null)
+      const showBannerGlow = computed(() => getPreference('ui.showWaveform') !== 'false')
       const playerStore = usePlayerStore()
-      let frame = 0
-      let reducedMotion = false
-      let waveColor = '#202d50'
-      let waveHighlight = '#202d50'
-      const spectrum = new Uint8Array(1024)
-      const rawFrequencyBands = new Float32Array(64)
-      const frequencyBands = new Float32Array(64)
-      const bandSmoothingWeights = [1, 4, 6, 4, 1]
-      let bassEnvelope = 0
-      let playbackBlend = 0
-      let previousFrameTime = 0
-      let wavePhase = 0
-      let hasWaveClock = false
-      let hasSpectrumData = false
 
-      function drawIdleWave(context: CanvasRenderingContext2D, width: number, height: number, timestamp: number) {
-        const phase = timestamp * 0.00035
-        const center = height * 0.5
-        const strands = 12
+      watch(bannerGlow, (element, _, onCleanup) => {
+        if (!element) return
+        const glow = element
 
-        for (let strand = 0; strand < strands; strand += 1) {
-          const relative = strand / (strands - 1) - 0.5
-          const emphasized = strand % 4 === 0
-          context.beginPath()
-          for (let x = 0; x <= width; x += 3) {
-            const position = x / width
-            const envelope = waveEnvelope(position)
-            const twistPhase = position * Math.PI * 4 - phase * 0.35
-            const twistedOffset = (
-              relative * Math.cos(twistPhase) +
-              Math.sin(twistPhase + relative * 2.4) * 0.28
-            ) * 0.63
-            const wave = Math.sin(position * Math.PI * 6.2 - phase + relative * 0.7) * 0.62 +
-              Math.sin(position * Math.PI * 11.4 + phase * 0.72 + relative) * 0.23 +
-              Math.sin(position * Math.PI * 2.8 - phase * 0.46) * 0.15
-            const y = center + twistedOffset * height * 0.16 * envelope + wave * height * 0.06 * envelope
-            if (x === 0) context.moveTo(x, y)
-            else context.lineTo(x, y)
-          }
-          context.strokeStyle = waveHighlight
-          context.globalAlpha = emphasized ? 1 : 0.7
-          context.lineWidth = emphasized ? 1.05 : 0.72
-          context.shadowColor = waveColor
-          context.shadowBlur = emphasized ? 7 : 2
-          context.stroke()
-        }
-        context.globalAlpha = 1
-        context.shadowBlur = 0
-      }
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const bassBins = new Uint8Array(9)
+        let frame = 0
+        let bassAverage = 0
+        let pulse = 0
+        let previousTime = 0
 
-      function drawSpectrumWaveform(context: CanvasRenderingContext2D, width: number, height: number, phase: number) {
-        const center = height * 0.5
-        const strands = 12
-        let midEnergy = 0
-        for (let row = 18; row <= 39; row += 1) midEnergy += frequencyBands[row]
-        midEnergy /= 22
-        const spreadRatio = 0.24 + bassEnvelope * 0.1
-        const deformation = 0.004 + midEnergy * 0.016
+        function animate(time: number) {
+          const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16
+          previousTime = time
+          let target = 0
 
-        for (let strand = 0; strand < strands; strand += 1) {
-          const relative = strand / (strands - 1) - 0.5
-          const emphasized = strand % 4 === 0
-          context.beginPath()
-          let previousX = 0
-          let previousY = center + relative * height * 0.55 * frequencyBands[0]
-
-          for (let x = 0; x <= width; x += 3) {
-            const position = x / width
-            const rowPosition = (1 - position) * (frequencyBands.length - 1)
-            const lowerRow = Math.floor(rowPosition)
-            const upperRow = Math.min(frequencyBands.length - 1, lowerRow + 1)
-            const rowProgress = rowPosition - lowerRow
-            const easedProgress = rowProgress * rowProgress * (3 - 2 * rowProgress)
-            const spectralAmplitude = frequencyBands[lowerRow] * (1 - easedProgress) + frequencyBands[upperRow] * easedProgress
-            const envelope = waveEnvelope(position)
-            const twistPhase = position * Math.PI * 4 - phase * 0.35
-            const twistedOffset = (
-              relative * Math.cos(twistPhase) +
-              Math.sin(twistPhase + relative * 2.4) * 0.28
-            ) * 0.63
-            const carrier = Math.sin(position * Math.PI * 7 - phase + relative * 0.6)
-            const strandSpread = height * spectralAmplitude * spreadRatio * envelope
-            const displacement = carrier * spectralAmplitude * height * deformation * envelope
-            const y = center + twistedOffset * strandSpread + displacement
-
-            if (x === 0) context.moveTo(x, y)
-            else context.quadraticCurveTo(previousX, previousY, (previousX + x) * 0.5, (previousY + y) * 0.5)
-            previousX = x
-            previousY = y
-          }
-          context.lineTo(width, previousY)
-
-          context.strokeStyle = waveHighlight
-          context.globalAlpha = emphasized ? 1 : 0.8
-          context.lineWidth = emphasized ? 1.15 : 0.72
-          context.shadowColor = waveColor
-          context.shadowBlur = emphasized ? 7 : 2
-          context.stroke()
-        }
-        context.globalAlpha = 1
-        context.shadowBlur = 0
-      }
-
-      function draw(timestamp = 0) {
-        const canvas = waveCanvas.value
-        const context = canvas?.getContext('2d')
-        if (!canvas || !context) return
-
-        const bounds = canvas.getBoundingClientRect()
-        const ratio = Math.min(window.devicePixelRatio || 1, 2)
-        const width = bounds.width
-        const height = bounds.height
-        if (!width || !height) return
-
-        if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-          canvas.width = Math.round(width * ratio)
-          canvas.height = Math.round(height * ratio)
-        }
-        context.setTransform(ratio, 0, 0, ratio, 0, 0)
-        context.clearRect(0, 0, width, height)
-
-        const hasSpectrum = playerStore.readSpectrum(spectrum)
-        const frameTime = timestamp || performance.now()
-        const frameDuration = previousFrameTime === 0 ? 0 : frameTime - previousFrameTime
-        previousFrameTime = frameTime
-        if (!hasWaveClock) {
-          wavePhase = frameTime * 0.00035
-          hasWaveClock = true
-        } else {
-          wavePhase += frameDuration * (0.00035 + playbackBlend * 0.00035)
-        }
-        const blendStep = reducedMotion ? 1 : frameDuration / 1100
-        const blendTarget = hasSpectrum ? 1 : 0
-        playbackBlend += Math.sign(blendTarget - playbackBlend) * Math.min(Math.abs(blendTarget - playbackBlend), blendStep)
-
-        if (hasSpectrum) {
-          hasSpectrumData = true
-          const maximumBin = Math.min(512, spectrum.length - 1)
-          let currentBassEnergy = 0
-          const bassBinCount = Math.min(9, spectrum.length)
-          for (let bin = 1; bin < bassBinCount; bin += 1) {
-            const normalized = Math.max(0, Math.min(1, (spectrum[bin] - 25) / 150))
-            currentBassEnergy += Math.sqrt(normalized)
-          }
-          currentBassEnergy /= bassBinCount - 1
-          if (currentBassEnergy < 0.07) currentBassEnergy = 0
-          bassEnvelope += (currentBassEnergy - bassEnvelope) * (currentBassEnergy > bassEnvelope ? 0.42 : 0.12)
-
-          for (let row = 0; row < frequencyBands.length; row += 1) {
-            const frequencyPosition = 1 - row / (frequencyBands.length - 1)
-            const bin = Math.max(1, Math.round(Math.exp(Math.log(maximumBin) * frequencyPosition)))
-            const normalized = Math.max(0, Math.min(1, (spectrum[bin] - 26) / 150))
-            rawFrequencyBands[row] = normalized < 0.015 ? 0 : Math.sqrt(normalized)
-          }
-          for (let row = 0; row < frequencyBands.length; row += 1) {
-            let smoothedValue = 0
-            for (let tap = 0; tap < bandSmoothingWeights.length; tap += 1) {
-              const sampleRow = Math.max(0, Math.min(frequencyBands.length - 1, row + tap - 2))
-              smoothedValue += rawFrequencyBands[sampleRow] * bandSmoothingWeights[tap]
+          if (playerStore.readSpectrum(bassBins)) {
+            let bass = 0
+            for (let bin = 1; bin < bassBins.length; bin += 1) {
+              bass += Math.max(0, bassBins[bin] - 25) / 230
             }
-            const target = smoothedValue / 16
-            const smoothing = target > frequencyBands[row] ? 0.42 : 0.12
-            frequencyBands[row] += (target - frequencyBands[row]) * smoothing
+            bass /= bassBins.length - 1
+            const onset = Math.max(0, bass - bassAverage)
+            bassAverage += (bass - bassAverage) * (1 - Math.exp(-elapsed / 220))
+            target = Math.min(1, bass * 0.3 + onset * 4.5)
+          }
+
+          const timeConstant = target > pulse ? 20 : 130
+          pulse += (target - pulse) * (1 - Math.exp(-elapsed / timeConstant))
+          glow.style.setProperty('--banner-pulse', pulse.toFixed(3))
+
+          if (playerStore.isPlaying || pulse > 0.005) {
+            frame = requestAnimationFrame(animate)
+          } else {
+            reset()
           }
         }
-        if (hasSpectrumData) drawSpectrumWaveform(context, width, height, wavePhase)
-        else drawIdleWave(context, width, height, timestamp)
-        if (!reducedMotion) frame = requestAnimationFrame(draw)
-      }
 
-      watch(waveCanvas, (canvas, _, onCleanup) => {
-        if (!canvas) return
-
-        reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        previousFrameTime = 0
-        const observer = new ResizeObserver(() => {
+        function reset() {
           cancelAnimationFrame(frame)
-          draw()
-        })
-        observer.observe(canvas)
-        const refreshThemeColors = () => {
-          const styles = getComputedStyle(canvas)
-          waveColor = styles.color
-          waveHighlight = styles.borderTopColor
-          cancelAnimationFrame(frame)
-          draw()
+          frame = 0
+          previousTime = 0
+          bassAverage = 0
+          pulse = 0
+          glow.style.removeProperty('--banner-pulse')
         }
-        const themeObserver = new MutationObserver(refreshThemeColors)
-        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
-        refreshThemeColors()
+
+        function updateAnimation() {
+          if (motion.matches) reset()
+          else if (playerStore.isPlaying && !frame) frame = requestAnimationFrame(animate)
+        }
+
+        const stopWatchingPlayback = watch(() => playerStore.isPlaying, updateAnimation, { immediate: true })
+        motion.addEventListener('change', updateAnimation)
         onCleanup(() => {
-          cancelAnimationFrame(frame)
-          observer.disconnect()
-          themeObserver.disconnect()
+          stopWatchingPlayback()
+          motion.removeEventListener('change', updateAnimation)
+          reset()
         })
       }, { flush: 'post' })
 
-      return { waveCanvas, showWaveform }
+      return { bannerGlow, showBannerGlow }
     },
   })
 </script>
@@ -270,19 +131,26 @@
     mask-composite: exclude;
     pointer-events: none;
   }
-  .banner-wave {
-    color: var(--banner-gradient-color);
-    border-top-color: var(--banner-highlight-color);
+  .banner-glow {
+    --banner-pulse: 0;
     position: absolute;
     z-index: 0;
     inset: 0;
-    width: 100%;
-    height: 100%;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 100%);
+    mask-image: linear-gradient(to right, transparent 40%, #000 78%);
   }
-  .banner-pattern path { stroke: var(--app-accent-soft); stroke-width: 1.5; stroke-opacity: .24; }
+  .banner-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 48%;
+    background: radial-gradient(ellipse at right bottom,
+      var(--app-background),
+      color-mix(in srgb, var(--app-background) 65%, transparent) 38%,
+      transparent 72%);
+    opacity: calc(.22 + var(--banner-pulse) * .546);
+    transform: scale(calc(1 + var(--banner-pulse) * .336));
+    transform-origin: right bottom;
+  }
   .page-banner-home { min-height: 230px; padding: 34px; }
   .banner-copy { z-index: 2; position: relative; }
   .banner-aside {

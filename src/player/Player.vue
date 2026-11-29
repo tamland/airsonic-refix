@@ -259,8 +259,8 @@
     border-radius: 18px 18px 0 0;
     color: #f4f6ff;
     background: rgba(var(--app-background-rgb), .8);
-    backdrop-filter: blur(24px) saturate(145%);
     -webkit-backdrop-filter: blur(24px) saturate(145%);
+    backdrop-filter: blur(24px) saturate(145%);
     box-shadow: 0 -10px 36px rgba(4, 9, 24, .38), inset 0 1px 0 rgba(255, 255, 255, .1);
   }
   .track-info { display: flex; align-items: center; min-width: 0; gap: 12px; }

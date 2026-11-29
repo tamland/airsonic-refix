@@ -17,7 +17,7 @@
   "playback": "Playback",
   "settingsPlaybackDescription": "Listening activity and notifications",
   "showOtherPlayback": "Show other listeners’ playback history and notifications",
-  "showWaveform": "Show banner waveforms",
+  "showBannerGlow": "Show audio-reactive banner glow",
   "listenerStartedPlaying": "{name} started playing",
   "settingsServerDescription": "Open the server or scan media folders",
   "settingsUsersDescription": "View and add server accounts",
