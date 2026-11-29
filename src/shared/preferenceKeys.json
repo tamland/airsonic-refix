@@ -5,6 +5,7 @@
   "ui.fontColor",
   "ui.tintAlbumArt",
   "ui.artworkTintAmount",
+  "ui.showWaveform",
   "settings.albumListView",
   "settings.artistListView",
   "settings.genreListView",

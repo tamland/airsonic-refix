@@ -27,7 +27,10 @@
           <Icon :icon="activeSection.icon" /> {{ $t(activeSection.id) }}
         </h2>
         <div v-if="activeSection.id === 'appearance'">
-          <div>
+          <section aria-labelledby="colours-title">
+            <h3 id="colours-title" class="h5">
+              {{ $t('colours') }}
+            </h3>
             <div class="colour-picker-row">
               <label for="accent-colour">{{ $t('accentColour') }}</label>
               <input id="accent-colour" v-model="accentColor" type="color" :aria-label="$t('chooseInterfaceAccentColour')" @input="applyAccentColor()">
@@ -64,7 +67,17 @@
             <button class="btn btn-primary mt-3" type="button" @click="resetColours">
               {{ $t('resetColours') }}
             </button>
-          </div>
+          </section>
+          <hr class="my-4">
+          <section aria-labelledby="effects-title">
+            <h3 id="effects-title" class="h5">
+              {{ $t('effects') }}
+            </h3>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <label id="show-waveform-label" for="show-waveform">{{ $t('showWaveform') }}</label>
+              <LibraryViewToggle id="show-waveform" v-model="showWaveform" aria-labelledby="show-waveform-label" borderless hide-label />
+            </div>
+          </section>
         </div>
         <LanguageSelect v-else-if="activeSection.id === 'language'" />
         <div v-else-if="activeSection.id === 'playback'" class="d-flex align-items-center justify-content-between gap-3">
@@ -98,6 +111,7 @@
   import PageBanner from '@/shared/components/PageBanner.vue'
   import LibraryViewToggle from '@/library/LibraryViewToggle.vue'
   import { useMainStore } from '@/shared/store'
+  import { getPreference, setPreference } from '@/shared/preferences'
   import { usePlaybackActivity } from '@/shared/playbackActivity'
   import { sleep } from '@/shared/utils'
 
@@ -120,6 +134,10 @@
       return { sections, activeSection: sections[0] }
     },
     computed: {
+      showWaveform: {
+        get: () => getPreference('ui.showWaveform') !== 'false',
+        set: (enabled: boolean) => setPreference('ui.showWaveform', String(enabled)),
+      },
       canManageUsers() {
         return this.store.isAdmin && !this.store.userManagementUnsupported
       },

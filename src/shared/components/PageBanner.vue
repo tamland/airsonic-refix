@@ -1,6 +1,6 @@
 <template>
   <section class="page-banner" :class="{'page-banner-home': large}">
-    <canvas ref="waveCanvas" class="banner-wave" aria-hidden="true" />
+    <canvas v-if="showWaveform" ref="waveCanvas" class="banner-wave" aria-hidden="true" />
     <div class="banner-copy">
       <p v-if="eyebrow" class="banner-eyebrow">
         {{ eyebrow }}
@@ -15,8 +15,9 @@
 </template>
 
 <script lang="ts">
-  import { defineComponent, onBeforeUnmount, onMounted, ref } from 'vue'
+  import { computed, defineComponent, ref, watch } from 'vue'
   import { usePlayerStore } from '@/player/store'
+  import { getPreference } from '@/shared/preferences'
 
   function waveEnvelope(position: number) {
     return 2.5 * Math.sin(Math.PI * position) ** 3
@@ -30,10 +31,9 @@
     },
     setup() {
       const waveCanvas = ref<HTMLCanvasElement | null>(null)
+      const showWaveform = computed(() => getPreference('ui.showWaveform') !== 'false')
       const playerStore = usePlayerStore()
       let frame = 0
-      let observer: ResizeObserver | undefined
-      let themeObserver: MutationObserver | undefined
       let reducedMotion = false
       let waveColor = '#202d50'
       let waveHighlight = '#202d50'
@@ -203,36 +203,34 @@
         if (!reducedMotion) frame = requestAnimationFrame(draw)
       }
 
-      onMounted(() => {
+      watch(waveCanvas, (canvas, _, onCleanup) => {
+        if (!canvas) return
+
         reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (waveCanvas.value) {
-          observer = new ResizeObserver(() => {
-            cancelAnimationFrame(frame)
-            draw()
-          })
-          observer.observe(waveCanvas.value)
-        }
+        previousFrameTime = 0
+        const observer = new ResizeObserver(() => {
+          cancelAnimationFrame(frame)
+          draw()
+        })
+        observer.observe(canvas)
         const refreshThemeColors = () => {
-          if (!waveCanvas.value) return
-          const styles = getComputedStyle(waveCanvas.value)
+          const styles = getComputedStyle(canvas)
           waveColor = styles.color
           waveHighlight = styles.borderTopColor
           cancelAnimationFrame(frame)
           draw()
         }
-        themeObserver = new MutationObserver(refreshThemeColors)
+        const themeObserver = new MutationObserver(refreshThemeColors)
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
         refreshThemeColors()
-        draw()
-      })
+        onCleanup(() => {
+          cancelAnimationFrame(frame)
+          observer.disconnect()
+          themeObserver.disconnect()
+        })
+      }, { flush: 'post' })
 
-      onBeforeUnmount(() => {
-        cancelAnimationFrame(frame)
-        observer?.disconnect()
-        themeObserver?.disconnect()
-      })
-
-      return { waveCanvas }
+      return { waveCanvas, showWaveform }
     },
   })
 </script>
