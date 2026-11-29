@@ -23,6 +23,8 @@
   import iconDiscover from '@iconify-icons/bi/card-text'
   import iconDownload from '@iconify-icons/bi/download'
   import iconEdit from '@iconify-icons/bi/pencil-square'
+  import iconEye from '@iconify-icons/bi/eye'
+  import iconEyeSlash from '@iconify-icons/bi/eye-slash'
   import iconFiles from '@iconify-icons/bi/files'
   import iconFileEarmarkMusic from '@iconify-icons/bi/file-earmark-music'
   import iconFileMusic from '@iconify-icons/bi/file-music'
@@ -71,6 +73,8 @@
     discover: iconDiscover.body,
     download: iconDownload.body,
     edit: iconEdit.body,
+    eye: iconEye.body,
+    'eye-slash': iconEyeSlash.body,
     files: iconFiles.body,
     'file-earmark-music': iconFileEarmarkMusic.body,
     'file-music': iconFileMusic.body,

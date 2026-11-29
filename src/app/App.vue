@@ -7,7 +7,7 @@
         </keep-alive>
       </router-view>
     </component>
-    <Player>
+    <Player v-if="$route.name && $route.name !== 'login'">
       <AppToasts />
     </Player>
   </BApp>
