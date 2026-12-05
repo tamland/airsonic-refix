@@ -220,14 +220,18 @@
         const grid = viewport.querySelector('.tiles')
         if (!grid) return
         const carouselGap = parseFloat(window.getComputedStyle(grid).columnGap) || 0
+        const isMobile = window.matchMedia('(max-width: 767px)').matches
         const edge = Math.min(viewport.clientWidth * 0.18, 150)
-        const frontWidth = viewport.clientWidth - 2 * edge
+        const carouselEdge = isMobile ? edge + (viewport.clientWidth - 2 * edge) * 0.1 : edge
+        const frontWidth = viewport.clientWidth - 2 * carouselEdge
         const minWidth = Math.min(frontWidth / 3, 200)
-        const columns = Math.max(1, Math.floor((frontWidth + carouselGap) / (minWidth + carouselGap)))
+        const columns = isMobile
+          ? 1
+          : Math.max(1, Math.floor((frontWidth + carouselGap) / (minWidth + carouselGap)))
         const width = Math.floor((frontWidth - carouselGap * (columns - 1)) / columns)
         this.carouselColumns = columns
         this.carouselTileSize = `${width}px`
-        this.carouselEdgeSize = `${edge}px`
+        this.carouselEdgeSize = `${carouselEdge}px`
         if (this.isStatic) {
           this.$nextTick(() => {
             if (!this.isStatic) return
@@ -264,7 +268,7 @@
           : viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 2
         const center = viewport.scrollLeft + viewport.clientWidth / 2
         grid.querySelectorAll<HTMLElement>('.tile').forEach((tile, index) => {
-          const offset = edge + index * (width + carouselGap) + width / 2 - center
+          const offset = carouselEdge + index * (width + carouselGap) + width / 2 - center
           this.applyCoverflow(tile, offset, width, frontWidth, width + carouselGap)
         })
         this.saveCarouselPosition()
