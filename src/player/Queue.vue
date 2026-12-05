@@ -29,7 +29,7 @@
             <span v-else>{{ currentTrack.album }}</span>
           </h3>
           <div class="d-flex flex-wrap align-items-center gap-2" :class="currentTrack.album ? 'mt-3' : 'mt-2'">
-            <div v-if="currentTrack.genres.length" class="d-flex flex-wrap gap-2 w-100">
+            <div v-if="currentTrack.genres?.length" class="d-flex flex-wrap gap-2 w-100">
               <router-link
                 v-for="{ name } in currentTrack.genres"
                 :key="name"

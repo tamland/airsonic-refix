@@ -38,7 +38,11 @@
       </div>
 
       <div class="playback-center">
-        <div class="timeline">
+        <div v-if="track?.isStream" class="timeline stream-timeline">
+          <span>{{ $t('live') }}</span>
+          <span class="time-label">{{ currentTime }}</span>
+        </div>
+        <div v-else class="timeline">
           <span class="time-label">{{ currentTime }}</span>
           <ProgressBar />
           <span class="time-label">{{ durationLabel }}</span>
@@ -97,6 +101,32 @@
             @input="setVolumeInput"
           >
         </div>
+        <div
+          class="airplay-control"
+          :tabindex="airPlayUnavailableReason ? 0 : undefined"
+          @mouseenter="showAirPlayUnavailableTooltip"
+          @mouseleave="hideAirPlayTooltip"
+          @focus.self="showAirPlayUnavailableTooltip"
+          @blur.self="hideAirPlayTooltip"
+          @keydown.esc="hideAirPlayTooltip"
+        >
+          <b-button
+            aria-label="AirPlay"
+            :disabled="!!airPlayUnavailableReason"
+            variant="transparent"
+            class="airplay-button"
+            :class="{
+              'airplay-unavailable': !!airPlayUnavailableReason,
+              'control-active': playerStore.airPlayActive,
+            }"
+            @click="playerStore.showAirPlayPicker()"
+          >
+            <Icon icon="airplay" />
+          </b-button>
+          <div class="airplay-status" role="status">
+            <span v-if="showAirPlayTooltip && airPlayUnavailableReason">{{ airPlayUnavailableReason }}</span>
+          </div>
+        </div>
         <router-link :to="{ name: 'queue' }" class="btn btn-transparent queue-button" :title="$t('queue')">
           <Icon icon="list" />
         </router-link>
@@ -142,9 +172,15 @@
     data() {
       return {
         lastVolume: 1,
+        showAirPlayTooltip: false,
+        airPlayTooltipTimer: undefined as number | undefined,
       }
     },
     computed: {
+      airPlayUnavailableReason() {
+        if (!this.playerStore.supportsAirPlay) return this.$t('airPlayUnavailable')
+        return this.track?.url ? '' : this.$t('airPlayChooseTrack')
+      },
       isPlaying() {
         return this.playerStore.isPlaying
       },
@@ -161,6 +197,7 @@
         return this.playerStore.shuffle
       },
       currentTime(): string {
+        if (this.track?.isStream) return formatDuration(this.playerStore.currentTime)
         return formatDuration(this.playerStore.duration * this.playerStore.progress)
       },
       durationLabel(): string {
@@ -184,6 +221,9 @@
       }
     },
     watch: {
+      airPlayUnavailableReason() {
+        this.hideAirPlayTooltip()
+      },
       documentTitle: {
         immediate: true,
         handler(value: string) {
@@ -194,7 +234,21 @@
     created() {
       if (this.volume > 0) this.lastVolume = this.volume
     },
+    beforeUnmount() {
+      window.clearTimeout(this.airPlayTooltipTimer)
+    },
     methods: {
+      showAirPlayUnavailableTooltip() {
+        if (!this.airPlayUnavailableReason) return
+        window.clearTimeout(this.airPlayTooltipTimer)
+        this.showAirPlayTooltip = true
+        this.airPlayTooltipTimer = window.setTimeout(this.hideAirPlayTooltip, 3000)
+      },
+      hideAirPlayTooltip() {
+        window.clearTimeout(this.airPlayTooltipTimer)
+        this.airPlayTooltipTimer = undefined
+        this.showAirPlayTooltip = false
+      },
       async playPause() {
         if (!this.track?.url) {
           await this.playerStore.loadQueue()
@@ -275,6 +329,7 @@
   .track-artist a:hover { color: white; }
   .playback-center { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .timeline { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .stream-timeline { justify-content: center; color: #d4dbf0; font-size: .86rem; }
   .time-label { min-width: 36px; color: #d4dbf0; font-size: .86rem; font-weight: 550; font-variant-numeric: tabular-nums; text-align: center; }
   .timeline .vue-slider { padding: 10px 0 !important; margin: 0 !important; }
   .timeline .vue-slider-rail { background: rgba(210, 219, 245, .24) !important; border-radius: 5px !important; }
@@ -344,8 +399,28 @@
     box-shadow: 0 1px 5px #090c20;
   }
   .volume-range:focus-visible { outline: 2px solid #9c8aff; outline-offset: 4px; }
-  .queue-button { color: #cbd3ed; padding: 8px; }
-  .queue-button:hover { color: white; }
+  .airplay-button, .queue-button { color: #cbd3ed; padding: 8px; }
+  .airplay-button:hover, .queue-button:hover { color: white; }
+  .airplay-button.control-active { color: var(--app-accent-soft); }
+  .airplay-button.airplay-unavailable .icon { color: #808080; }
+  .airplay-control { position: relative; }
+  .airplay-status {
+    position: absolute;
+    pointer-events: none;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 1;
+    width: max-content;
+    max-width: min(220px, 60vw);
+  }
+  .airplay-status span {
+    display: block;
+    padding: 8px 12px;
+    border: 1px solid rgba(218, 226, 255, .16);
+    border-radius: 8px;
+    background: rgb(var(--app-background-rgb));
+    font-size: .85rem;
+  }
   @media (max-width: 991px) {
     .player { padding: 0; max-height: none; }
     .player-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; padding: 8px 12px; min-height: 76px; border-radius: 14px 14px 0 0; }

@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay ist in diesem Browser nicht verfügbar",
+  "airPlayChooseTrack": "Wählen Sie einen Titel aus, um AirPlay zu verwenden",
   "appearance": "Darstellung",
   "effects": "Effekte",
   "users": "Benutzer",

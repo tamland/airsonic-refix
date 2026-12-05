@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay er ikke tilgængelig i denne browser",
+  "airPlayChooseTrack": "Vælg et nummer for at bruge AirPlay",
   "appearance": "Udseende",
   "effects": "Effekter",
   "users": "Brugere",

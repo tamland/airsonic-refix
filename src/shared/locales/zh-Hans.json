@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "此浏览器无法使用 AirPlay",
+  "airPlayChooseTrack": "请选择曲目以使用 AirPlay",
   "appearance": "外观",
   "effects": "效果",
   "users": "用户",

@@ -141,7 +141,7 @@
     },
     methods: {
       async playStation(station: Track) {
-        if (station.id === this.playerStore.trackId) {
+        if (station.id === this.playerStore.trackId && this.playerStore.track?.url) {
           if (this.playerStore.isPlaying) return this.playerStore.pause()
           await this.playerStore.resume()
         } else {

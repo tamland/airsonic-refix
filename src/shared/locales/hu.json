@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "Az AirPlay nem érhető el ebben a böngészőben",
+  "airPlayChooseTrack": "Válasszon ki egy zeneszámot az AirPlay használatához",
   "appearance": "Megjelenés",
   "effects": "Effektek",
   "users": "Felhasználók",

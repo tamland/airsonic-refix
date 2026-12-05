@@ -68,6 +68,7 @@
 
   const icons = {
     'arrow-up-down': iconArrowUpDown.body,
+    airplay: '<path d="M2 1.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1.5V11H14a.5.5 0 0 0 .5-.5v-7A.5.5 0 0 0 14 3H2a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h1.5v1.5H2a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><path d="m8 9 5 5.5H3L8 9Z"/>',
     check: iconCheck.body,
     'chevron-right': iconChevronRight.body,
     discover: iconDiscover.body,

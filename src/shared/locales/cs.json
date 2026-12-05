@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay není v tomto prohlížeči k dispozici",
+  "airPlayChooseTrack": "Vyberte skladbu, abyste mohli použít AirPlay",
   "appearance": "Vzhled",
   "effects": "Efekty",
   "users": "Uživatelé",

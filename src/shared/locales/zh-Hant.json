@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "此瀏覽器無法使用 AirPlay",
+  "airPlayChooseTrack": "請選擇曲目以使用 AirPlay",
   "appearance": "外觀",
   "effects": "效果",
   "users": "使用者",

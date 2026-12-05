@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay is unavailable in this browser",
+  "airPlayChooseTrack": "Choose a track to use AirPlay",
   "appearance": "Appearance",
   "effects": "Effects",
   "users": "Users",
@@ -153,6 +155,7 @@
   "noPlaylistsYet": "No playlists yet",
   "noResults": "No results",
   "nothingPlaying": "Nothing playing",
+  "live": "Live",
   "notSupported": "Not supported",
   "nowPlaying": "Now playing",
   "ok": "OK",

@@ -645,6 +645,7 @@ export class API {
       favourite: false,
       isStream: true,
       artists: [],
+      genres: [],
     }
   }
 

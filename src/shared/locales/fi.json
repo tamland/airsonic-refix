@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay ei ole käytettävissä tässä selaimessa",
+  "airPlayChooseTrack": "Valitse raita, jotta voit käyttää AirPlayta",
   "appearance": "Ulkoasu",
   "effects": "Tehosteet",
   "users": "Käyttäjät",

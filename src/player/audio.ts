@@ -13,6 +13,11 @@ type ReplayGain = {
   albumPeak: number // 0.0-1.0
 }
 
+type AirPlayAudioElement = HTMLAudioElement & {
+  webkitShowPlaybackTargetPicker?: () => void
+  webkitCurrentPlaybackTargetIsWireless?: boolean
+}
+
 export class AudioController {
   private fadeDuration = 0.2
 
@@ -37,6 +42,17 @@ export class AudioController {
   onstreamtitlechange: (value: string | null) => void = () => { /* do nothing */ }
   onended: () => void = () => { /* do nothing */ }
   onerror: (err: MediaError | null) => void = () => { /* do nothing */ }
+  onairplaychange: (active: boolean) => void = () => { /* do nothing */ }
+
+  get supportsAirPlay() {
+    return typeof this.pipeline.audio.webkitShowPlaybackTargetPicker === 'function'
+  }
+
+  showAirPlayPicker() {
+    if (this.pipeline.audio.hasAttribute('src')) {
+      this.pipeline.audio.webkitShowPlaybackTargetPicker?.()
+    }
+  }
 
   currentTime() {
     return this.pipeline.audio.currentTime
@@ -90,17 +106,31 @@ export class AudioController {
   }
 
   async changeTrack(options: { url?: string, paused?: boolean, replayGain?: ReplayGain, isStream?: boolean, playbackRate?: number }) {
-    if (this.pipeline.audio) {
-      endPlayback(this.context, this.pipeline, 1.0)
-    }
-
     this.replayGain = options.replayGain || null
 
-    this.pipeline = creatPipeline(this.context, this.analyser, {
-      url: options.url,
-      volume: this.pipeline.volumeNode.gain.value,
-      replayGain: this.replayGainFactor(),
-    })
+    const previous = this.pipeline
+    if (options.url && previous.audio.webkitCurrentPlaybackTargetIsWireless) {
+      // Keep using the element selected in the AirPlay picker across tracks.
+      previous.audio.src = options.url
+      previous.replayGainNode.gain.value = this.replayGainFactor()
+    } else {
+      endPlayback(this.context, previous, 1.0)
+      this.pipeline = creatPipeline(this.context, this.analyser, {
+        url: options.url,
+        volume: previous.volumeNode.gain.value,
+        replayGain: this.replayGainFactor(),
+      })
+    }
+
+    const audio = this.pipeline.audio
+    if (audio !== previous.audio) {
+      this.onairplaychange(false)
+      audio.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+        if (audio === this.pipeline.audio) {
+          this.onairplaychange(!!audio.webkitCurrentPlaybackTargetIsWireless)
+        }
+      })
+    }
 
     this.pipeline.audio.onerror = () => {
       this.onerror(this.pipeline.audio.error)
@@ -203,8 +233,9 @@ export class AudioController {
 }
 
 function creatPipeline(context: AudioContext, analyser: AnalyserNode, options: { url?: string, volume?: number, replayGain?: number }) {
-  const audio = new Audio(options.url)
+  const audio: AirPlayAudioElement = new Audio()
   audio.crossOrigin = 'anonymous'
+  if (options.url) audio.src = options.url
   const sourceNode = context.createMediaElementSource(audio)
 
   const volumeNode = context.createGain()

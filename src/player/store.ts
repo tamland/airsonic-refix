@@ -20,6 +20,7 @@ export const usePlayerStore = defineStore('player', {
     queue: storedQueue as null | Track[],
     queueIndex: storedQueueIndex,
     isPlaying: false,
+    airPlayActive: false,
     duration: storedQueue && storedQueueIndex >= 0 ? storedQueue[storedQueueIndex].duration : 0,
     currentTime: storedCurrentTime, // position of current track in seconds
     streamTitle: null as null | string,
@@ -31,6 +32,7 @@ export const usePlayerStore = defineStore('player', {
     scrobbled: false,
   }),
   getters: {
+    supportsAirPlay: () => audio.supportsAirPlay,
     track(): Track | null {
       if (this.queue && this.queueIndex !== -1) {
         return this.queue[this.queueIndex]
@@ -54,6 +56,9 @@ export const usePlayerStore = defineStore('player', {
     },
   },
   actions: {
+    showAirPlayPicker() {
+      audio.showAirPlayPicker()
+    },
     async playNow(tracks: Track[]) {
       this.setShuffle(false)
       await this.playTrackList(tracks, 0)
@@ -292,6 +297,9 @@ export function setupAudio(playerStore: ReturnType<typeof usePlayerStore>, mainS
   }
   audio.onpause = () => {
     playerStore.setPaused()
+  }
+  audio.onairplaychange = (active) => {
+    playerStore.airPlayActive = active
   }
   audio.onstreamtitlechange = (value: string | null) => {
     playerStore.streamTitle = value

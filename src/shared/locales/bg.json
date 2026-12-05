@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay не е наличен в този браузър",
+  "airPlayChooseTrack": "Изберете песен, за да използвате AirPlay",
   "appearance": "Външен вид",
   "effects": "Ефекти",
   "users": "Потребители",

@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay n’est pas disponible dans ce navigateur",
+  "airPlayChooseTrack": "Choisissez une piste pour utiliser AirPlay",
   "appearance": "Apparence",
   "effects": "Effets",
   "users": "Utilisateurs",

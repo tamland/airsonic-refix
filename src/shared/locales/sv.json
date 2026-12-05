@@ -1,4 +1,6 @@
 {
+  "airPlayUnavailable": "AirPlay är inte tillgängligt i den här webbläsaren",
+  "airPlayChooseTrack": "Välj ett spår för att använda AirPlay",
   "appearance": "Utseende",
   "effects": "Effekter",
   "users": "Användare",
