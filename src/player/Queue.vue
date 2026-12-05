@@ -29,14 +29,16 @@
             <span v-else>{{ currentTrack.album }}</span>
           </h3>
           <div class="d-flex flex-wrap align-items-center gap-2" :class="currentTrack.album ? 'mt-3' : 'mt-2'">
-            <router-link
-              v-for="{ name } in currentTrack.genres"
-              :key="name"
-              class="artwork-banner-pill artwork-banner-genre"
-              :to="{name: 'genre', params: { id: name }}"
-            >
-              {{ name }}
-            </router-link>
+            <div v-if="currentTrack.genres.length" class="d-flex flex-wrap gap-2 w-100">
+              <router-link
+                v-for="{ name } in currentTrack.genres"
+                :key="name"
+                class="artwork-banner-pill artwork-banner-genre"
+                :to="{name: 'genre', params: { id: name }}"
+              >
+                {{ name }}
+              </router-link>
+            </div>
             <span v-if="currentTrack.year" class="artwork-banner-pill">{{ $t('releaseYear', { value: String(currentTrack.year) }) }}</span>
             <span v-if="dateAdded" class="artwork-banner-pill">{{ $t('addedToLibrary', { value: dateAdded }) }}</span>
             <span v-if="suffix" class="artwork-banner-pill">

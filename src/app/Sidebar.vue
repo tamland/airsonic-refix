@@ -54,12 +54,28 @@
     position: sticky;
     top: 0;
     height: 100dvh;
-    overflow-y: scroll;
-    scrollbar-width: none;
+    overflow-y: auto;
   }
 
-  .sidebar-container .sidebar-fixed::-webkit-scrollbar {
-    display: none;
+  .sidebar-container :is(.sidebar-fixed, .offcanvas-body) {
+    --sidebar-scroll-thumb: color-mix(in srgb, var(--app-accent-soft) 55%, transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scroll-thumb) transparent;
+  }
+
+  @supports not (scrollbar-color: red transparent) {
+    .sidebar-container :is(.sidebar-fixed, .offcanvas-body)::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar-container :is(.sidebar-fixed, .offcanvas-body)::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar-container :is(.sidebar-fixed, .offcanvas-body)::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, rgba(255, 255, 255, .36), var(--sidebar-scroll-thumb));
+      border-radius: 999px;
+    }
   }
 
   .sidebar-container .sidebar-brand {

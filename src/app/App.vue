@@ -8,8 +8,9 @@
       </router-view>
     </component>
     <Player v-if="$route.name && $route.name !== 'login'">
-      <AppToasts />
+      <AppToasts class="bottom-100" />
     </Player>
+    <AppToasts v-else class="position-fixed bottom-0" />
   </BApp>
 </template>
 <script lang="ts">

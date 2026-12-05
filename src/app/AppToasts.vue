@@ -2,7 +2,7 @@
   <TransitionGroup
     name="app-toast"
     tag="div"
-    class="toast-container bottom-100 end-0 p-3 d-flex flex-column-reverse gap-2 overflow-auto">
+    class="toast-container end-0 p-3 d-flex flex-column-reverse gap-2 overflow-auto">
     <ErrorToast
       v-for="{ id, error } in store.errors"
       :key="`error-${id}`"

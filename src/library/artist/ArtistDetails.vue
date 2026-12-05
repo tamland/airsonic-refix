@@ -8,14 +8,16 @@
         </div>
         <div class="artwork-banner-details">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <router-link
-              v-for="{ name: genre } in item.genres"
-              :key="genre"
-              class="artwork-banner-pill artwork-banner-genre"
-              :to="{name: 'genre', params: { id: genre }}"
-            >
-              {{ genre }}
-            </router-link>
+            <div v-if="item.genres.length" class="d-flex flex-wrap gap-2 w-100">
+              <router-link
+                v-for="{ name: genre } in item.genres"
+                :key="genre"
+                class="artwork-banner-pill artwork-banner-genre"
+                :to="{name: 'genre', params: { id: genre }}"
+              >
+                {{ genre }}
+              </router-link>
+            </div>
             <span class="artwork-banner-pill">{{ $tc('albumCount', item.albumCount) }}</span>
             <span class="artwork-banner-pill">{{ $tc('trackCount', item.trackCount) }}</span>
           </div>

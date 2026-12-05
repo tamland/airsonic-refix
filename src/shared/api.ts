@@ -252,7 +252,7 @@ export class API {
     return (response.albumList2?.album || []).map(this.normalizeAlbum, this)
   }
 
-  async getTracksByGenre(id: string, size: number, offset = 0) {
+  async getTracksByGenre(id: string, size: number, offset = 0): Promise<Track[]> {
     const params = {
       genre: id,
       count: size,

@@ -49,11 +49,12 @@
         <Icon icon="files" /> {{ $t('files') }}
       </router-link>
 
+      <router-link class="nav-link" :to="{name: 'admin'}">
+        <Icon icon="settings" /> {{ $t('settings') }}
+      </router-link>
+
       <PlaylistNav />
     </div>
-    <router-link class="nav-link flex-shrink-0 mt-2" :to="{name: 'admin'}">
-      <Icon icon="settings" /> {{ $t('settings') }}
-    </router-link>
   </nav>
 </template>
 <script lang="ts">

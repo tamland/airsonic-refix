@@ -33,9 +33,6 @@
                 </button>
               </div>
             </div>
-            <div v-if="error != null" class="alert alert-danger">
-              {{ $t('loginFailed', { detail: error.message }) }}
-            </div>
             <button type="submit" class="btn btn-primary w-100">
               <span v-show="busy" class="spinner-border spinner-border-sm" /> {{ $t('logIn') }}
             </button>
@@ -114,6 +111,7 @@
           })
           .catch(err => {
             this.error = err
+            this.store.setError({ message: this.$t('loginFailed', { detail: err.message }) })
           })
           .finally(() => {
             this.busy = false

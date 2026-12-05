@@ -18,14 +18,16 @@
           </h2>
 
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <router-link
-              v-for="{ name: genre } in album.genres"
-              :key="genre"
-              class="artwork-banner-pill artwork-banner-genre"
-              :to="{name: 'genre', params: { id: genre }}"
-            >
-              {{ genre }}
-            </router-link>
+            <div v-if="album.genres.length" class="d-flex flex-wrap gap-2 w-100">
+              <router-link
+                v-for="{ name: genre } in album.genres"
+                :key="genre"
+                class="artwork-banner-pill artwork-banner-genre"
+                :to="{name: 'genre', params: { id: genre }}"
+              >
+                {{ genre }}
+              </router-link>
+            </div>
             <span v-if="album.year" class="artwork-banner-pill">{{ $t('releaseYear', { value: String(album.year) }) }}</span>
             <span v-if="dateAdded" class="artwork-banner-pill">{{ $t('addedToLibrary', { value: dateAdded }) }}</span>
             <span v-if="albumDuration" class="artwork-banner-pill">{{ $t('length', { value: albumDuration }) }}</span>
