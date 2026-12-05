@@ -94,10 +94,21 @@
           Array.from(offsets, offset => this.$api.getAlbumsByGenre(id, 1, offset))
         )
         const albums = results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+        const covers = [...new Set(albums.flatMap(album => album.image ? [album.image] : []))]
+        if (covers.length) {
+          return covers
+        }
+
+        // Track genres can exist without matching album-level genre metadata.
+        const tracks = await this.$api.getTracksByGenre(id, 50)
+        const trackCovers = [...new Set(tracks.flatMap(track => track.image ? [track.image] : []))]
+        if (trackCovers.length) {
+          return trackCovers.slice(0, 4)
+        }
         if (results.length && results.every(result => result.status === 'rejected')) {
           throw results[0].reason
         }
-        return [...new Set(albums.flatMap(album => album.image ? [album.image] : []))]
+        return []
       },
     },
   })
