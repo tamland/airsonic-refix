@@ -1,19 +1,20 @@
 # Airsonic (refix)
 
-[![Upstream build](https://img.shields.io/github/actions/workflow/status/tamland/airsonic-refix/ci.yml?style=flat-square)](https://github.com/tamland/airsonic-refix/actions)
-[![Docker Pulls](https://img.shields.io/docker/pulls/tamland/airsonic-refix?branch=master&style=flat-square)](https://hub.docker.com/r/tamland/airsonic-refix)
+[![Upstream build](https://img.shields.io/github/actions/workflow/status/chris-parker-za/airsonic-refix/ci.yml?style=flat-square)](https://github.com/chris-parker-za/airsonic-refix/actions)
+[![Docker Pulls](https://img.shields.io/docker/pulls/chris-parker-za/airsonic-refix?branch=master&style=flat-square)](https://hub.docker.com/r/chrisparkerza/airsonic-refix)
 
-This fork of [tamland’s Airsonic (refix)](https://github.com/tamland/airsonic-refix) completely redesigns the desktop and mobile interface, including Home, library browsing, playback, and Settings. It also implements most of the feature requests still open upstream and fixes many of the bugs reported there.
+This fork of [tamland’s Airsonic (refix)](https://github.com/tamland/airsonic-refix) completely redesigns the desktop and mobile interface, including Home, library browsing, playback, and Settings with a liquid glass interface. It also implements most of the feature requests still open upstream and fixes many of the bugs reported there.
 
 The fork migrates from Vue 2.7 to Vue 3.5 and from Vue Router 3 to Vue Router 4. It also adopts BootstrapVueNext, Vite 8, TypeScript 6, and pnpm.
 
-Browse your library, build playlists, and listen on [Airsonic Advanced](https://github.com/airsonic-advanced/airsonic-advanced), [Navidrome](https://github.com/navidrome/navidrome), [Gonic](https://github.com/sentriz/gonic), and other Subsonic-compatible music servers.
+Disclosure: This fork was crafted with help from OpenAI Codex.
 
-On Home, **Listening Now** shows who else is listening on your server and what they're playing.
+Browse your library, build playlists, and listen on [Airsonic Advanced](https://github.com/airsonic-advanced/airsonic-advanced), [Navidrome](https://github.com/navidrome/navidrome), [Gonic](https://github.com/sentriz/gonic), and other Subsonic-compatible music servers.
 
 ![Home with Newest Albums and Recently Played carousels](screenshots/home-discover.png)
 
-**Home.** Browse new arrivals and recently played albums in artwork carousels. Use **See All** to open the full collection.
+**Home.** Browse new arrivals and recently played albums in artwork carousels. Use **See All** to open the full collection. **Listening Now** shows who else is listening on your server and what they're playing if they have played a track in the past hour.
+
 
 ## Features
 
@@ -58,24 +59,13 @@ On Home, **Listening Now** shows who else is listening on your server and what t
 | ![Genre library with artwork mosaics](screenshots/genre-list.png) | ![Settings showing appearance controls](screenshots/settings.png) |
 | Cover-art mosaics preview each genre, with album and track counts on the tiles. | A section menu keeps Appearance, Language, Playback, and Server settings easy to find. Appearance groups colour controls, artwork tint, and banner glow. |
 
-## Live demo
-
-Open the [live demo](https://airsonic-refix.netlify.app) and enter your server URL and credentials, or use one of these public demo accounts.
-
-| Server | URL | Username | Password |
-| --- | --- | --- | --- |
-| Subsonic | `https://airsonic-refix.netlify.app/api` | `guest4`, `guest5`, `guest6`, etc. | `guest` |
-| Navidrome | `https://demo.navidrome.org` | `demo` | `demo` |
-
-If you connect to an HTTP-only server from the HTTPS demo, your browser must allow mixed content for the connection.
-
 ## Install
 
 ### Docker
 
 ```sh
 docker run -d -p 8080:80 -e SERVER_URL=https://music.example.com \
-  -v refix-data:/data tamland/airsonic-refix:latest
+  -v refix-data:/data chrisparkerza/airsonic-refix:latest
 ```
 
 Open [localhost:8080](http://localhost:8080). The container runs as the non-root `nginx` user and listens on port `80` inside the container.
@@ -96,7 +86,7 @@ Static-only deployments keep preferences for the current page session.
 
 ### Pre-built bundle
 
-Download and extract a bundle from [Releases](https://github.com/tamland/airsonic-refix/releases), then serve it with a web server such as nginx or Apache.
+Download and extract a bundle from [Releases](https://github.com/chris-parker-za/airsonic-refix/releases), then serve it with a web server such as nginx or Apache.
 
 ### Build from source
 
