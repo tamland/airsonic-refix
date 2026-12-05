@@ -30,6 +30,7 @@ Browse your library, build playlists, and listen on [Airsonic Advanced](https://
 
 - Reorder the persistent queue by dragging tracks, play a selection next or add it to the queue, and use shuffle, repeat, or the built-in random playlist.
 - Seek with the waveform timeline when the audio can be analysed. Use Space to play or pause, and control playback through Media Session on supported browsers.
+- Stream music to an AirPlay speaker or receiver from a browser that supports AirPlay. Select a track, then use the **AirPlay** button in the player to choose an output device.
 - Use track or album ReplayGain when the server supplies the metadata, and report playback to the server through scrobbling.
 - Create and edit playlists, drag tracks to reorder them, and confirm before adding a duplicate.
 - Listen to internet radio, or play and download podcast episodes where supported by your server.
